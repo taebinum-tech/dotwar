@@ -1,25 +1,26 @@
-    export function updateCountdown() {
-      const now = new Date();
-      const target = new Date(now);
-      
-      // 다가오는 토요일(6) 계산
-      const dayOfWeek = now.getDay();
-      let daysUntilSat = (6 - dayOfWeek + 7) % 7;
-      target.setDate(now.getDate() + daysUntilSat);
-      target.setHours(21, 0, 0, 0);
+// 토요일 전쟁 카운트다운: 방문자 기기 시간대와 무관하게 한국 시간(KST, UTC+9) 기준
+const KST_OFFSET = 9 * 60 * 60 * 1000;
+const WAR_DAY = 6;   // 토요일
+const WAR_HOUR = 21; // 21:00 KST
 
-      // 이미 토요일 밤 9시가 지났다면 다음 주 토요일로 설정
-      if (now >= target) {
-        target.setDate(target.getDate() + 7);
-      }
+export function nextWarTime(now = Date.now()) {
+    // UTC 필드가 KST 벽시계 시각을 가리키도록 이동해 계산한다.
+    const kst = new Date(now + KST_OFFSET);
+    const target = new Date(kst);
+    target.setUTCDate(kst.getUTCDate() + (WAR_DAY - kst.getUTCDay() + 7) % 7);
+    target.setUTCHours(WAR_HOUR, 0, 0, 0);
+    // 이미 토요일 21:00(KST)이 지났다면 다음 주 토요일
+    if (target <= kst) target.setUTCDate(target.getUTCDate() + 7);
+    return target.getTime() - KST_OFFSET;
+}
 
-      const diff = target - now;
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / 1000 / 60) % 60);
-      const s = Math.floor((diff / 1000) % 60);
+export function updateCountdown() {
+    const diff = nextWarTime() - Date.now();
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const m = Math.floor((diff / 1000 / 60) % 60);
+    const s = Math.floor((diff / 1000) % 60);
 
-      const pad = (n) => String(n).padStart(2, "0");
-      document.getElementById("countdown").innerText = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-    }
-
+    const pad = (n) => String(n).padStart(2, "0");
+    document.getElementById("countdown").innerText = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+}
