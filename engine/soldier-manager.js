@@ -34,7 +34,7 @@ function emptyDatabase() {
 
 // Database validation
 
-function validateDatabase(data) {
+export function validateDatabase(data) {
     if (
         !data ||
         data.version !== 1 ||
