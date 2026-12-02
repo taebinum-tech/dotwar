@@ -13,7 +13,7 @@ const visitKey = "dws-dashboard-seen-v1";
 let openedManually = false;
 
 function openDashboard(manual = false) {
-    if (!frame.hasAttribute("src")) frame.src = "./dashboard/";
+    if (!frame.hasAttribute("src")) frame.src = "./dashboard/?v=pixel-ui-1";
     openedManually = manual;
     dialog.showModal();
 }
