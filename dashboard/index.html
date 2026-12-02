@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>팔로워 1명 = 병사 1명 | 도트 전쟁 시뮬레이션</title>
+  <link rel="stylesheet" href="../world/pixel-theme.css">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #1a1c2c;
-      --panel-bg: #29366f;
-      --panel-border: #566c86;
-      --gold: #ffcd75;
+      --bg-dark: var(--obs-bg);
+      --panel-bg: var(--obs-panel);
+      --panel-border: var(--obs-edge);
+      --gold: var(--obs-gold);
       --red: #b13e53;
-      --green: #38b764;
-      --text-light: #f4f4f4;
-      --text-muted: #94b0c2;
+      --green: #a9c888;
+      --text-light: var(--obs-text);
+      --text-muted: var(--obs-muted);
     }
 
     * {
@@ -25,13 +26,13 @@
 
     body {
       background-color: var(--bg-dark);
-      background-image: radial-gradient(#262b44 1px, transparent 1px);
+      background-image: radial-gradient(#273526 1px, transparent 1px);
       background-size: 16px 16px;
       color: var(--text-light);
       font-family: 'Noto Sans KR', sans-serif;
       display: flex;
       justify-content: center;
-      padding: 20px 14px 60px;
+      padding: 12px 10px 28px;
       min-height: 100vh;
     }
 
@@ -40,22 +41,22 @@
       max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 10px;
     }
 
     /* 픽셀 테두리 공통 스타일 */
     .pixel-box {
       background: var(--panel-bg);
-      border: 4px solid #000;
-      box-shadow: inset -4px -4px 0px rgba(0,0,0,0.4), inset 4px 4px 0px rgba(255,255,255,0.15);
-      padding: 18px;
+      border: 1px solid var(--panel-border);
+      box-shadow: inset 0 2px #384a34, 2px 2px var(--obs-ink);
+      padding: 12px;
       position: relative;
     }
 
     /* 헤더 */
     .header {
       text-align: center;
-      background: linear-gradient(180deg, #3b5dc9 0%, #29366f 100%);
+      background: linear-gradient(180deg, #303e2b 0%, var(--panel-bg) 100%);
     }
 
     .era-badge {
@@ -90,7 +91,7 @@
     }
 
     .stat-card {
-      background: #1a1c2c;
+      background: var(--obs-inset);
       border: 3px solid #000;
       padding: 12px;
       text-align: center;
@@ -147,7 +148,7 @@
 
     .search-input {
       flex: 1;
-      background: #1a1c2c;
+      background: var(--obs-inset);
       border: 3px solid #000;
       color: #fff;
       padding: 12px;
@@ -183,7 +184,7 @@
     }
 
     .soldier-card {
-      background: #1a1c2c;
+      background: var(--obs-inset);
       border: 3px solid var(--gold);
       padding: 16px;
       animation: popIn 0.25s ease-out;
@@ -286,7 +287,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #1a1c2c;
+      background: var(--obs-inset);
       border: 2px solid #000;
       padding: 10px 12px;
       font-size: 13px;
@@ -300,7 +301,6 @@
     .vacant {
       color: var(--green);
       font-weight: 700;
-      animation: blink 1.2s infinite;
     }
 
     @keyframes blink {

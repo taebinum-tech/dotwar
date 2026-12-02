@@ -1,0 +1,13 @@
+:root {
+    color-scheme: dark;
+    --obs-bg: #121914;
+    --obs-panel: #202b20;
+    --obs-inset: #172117;
+    --obs-edge: #4c6047;
+    --obs-lit: #74876a;
+    --obs-ink: #0a110c;
+    --obs-text: #f6efda;
+    --obs-muted: #bbc7ae;
+    --obs-gold: #f0c576;
+    --obs-bright: #ffe1a4;
+}

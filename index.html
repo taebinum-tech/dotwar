@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#171f1b">
+    <meta name="theme-color" content="#121914">
     <title>DOT WAR SIMULATION · 마을</title>
+    <link rel="stylesheet" href="./world/pixel-theme.css">
     <link rel="stylesheet" href="./world/village.css">
     <script type="module" src="./world/village.mjs"></script>
 </head>
@@ -22,9 +23,9 @@
 
     <main>
         <dl class="metrics">
-            <div><dt>시대</dt><dd id="era">—</dd></div>
-            <div><dt>생존 인구</dt><dd id="population">—</dd></div>
-            <div><dt>영토 청크</dt><dd id="territory">—</dd></div>
+            <div class="metric-era"><dt>시대</dt><dd id="era">—</dd></div>
+            <div class="metric-pop"><dt>생존 인구</dt><dd id="population">—</dd></div>
+            <div class="metric-land"><dt>영토 청크</dt><dd id="territory">—</dd></div>
         </dl>
 
         <section class="viewport" aria-label="마을 지도">
