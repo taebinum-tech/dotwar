@@ -1,0 +1,233 @@
+{
+  "canvas": [
+    64,
+    64
+  ],
+  "pivot": [
+    32,
+    52
+  ],
+  "anchors": {
+    "head": [
+      32,
+      23
+    ],
+    "beard": [
+      35,
+      31
+    ],
+    "mainHand": [
+      43,
+      43
+    ],
+    "offHand": [
+      19,
+      43
+    ]
+  },
+  "order": [
+    "body",
+    "P",
+    "T",
+    "B",
+    "H",
+    "A",
+    "S",
+    "W"
+  ],
+  "rendered": 900,
+  "distinct": 900,
+  "parts": {
+    "H01": {
+      "bbox": [
+        18,
+        11,
+        46,
+        28
+      ],
+      "pixels": 301,
+      "changed": 301
+    },
+    "H02": {
+      "bbox": [
+        18,
+        12,
+        47,
+        29
+      ],
+      "pixels": 331,
+      "changed": 331
+    },
+    "H04": {
+      "bbox": [
+        19,
+        12,
+        46,
+        26
+      ],
+      "pixels": 212,
+      "changed": 212
+    },
+    "B02": {
+      "bbox": [
+        27,
+        28,
+        45,
+        34
+      ],
+      "pixels": 43,
+      "changed": 43
+    },
+    "T02": {
+      "bbox": [
+        23,
+        35,
+        39,
+        45
+      ],
+      "pixels": 56,
+      "changed": 51
+    },
+    "T03": {
+      "bbox": [
+        19,
+        33,
+        30,
+        41
+      ],
+      "pixels": 59,
+      "changed": 53
+    },
+    "T04": {
+      "bbox": [
+        23,
+        35,
+        42,
+        45
+      ],
+      "pixels": 132,
+      "changed": 110
+    },
+    "T05": {
+      "bbox": [
+        25,
+        35,
+        41,
+        44
+      ],
+      "pixels": 114,
+      "changed": 105
+    },
+    "P02": {
+      "bbox": [
+        21,
+        42,
+        43,
+        48
+      ],
+      "pixels": 115,
+      "changed": 63
+    },
+    "P03": {
+      "bbox": [
+        21,
+        42,
+        43,
+        50
+      ],
+      "pixels": 139,
+      "changed": 103
+    },
+    "P04": {
+      "bbox": [
+        21,
+        42,
+        43,
+        51
+      ],
+      "pixels": 136,
+      "changed": 104
+    },
+    "P05": {
+      "bbox": [
+        21,
+        42,
+        43,
+        49
+      ],
+      "pixels": 117,
+      "changed": 11
+    },
+    "A01": {
+      "bbox": [
+        19,
+        20,
+        46,
+        27
+      ],
+      "pixels": 111,
+      "changed": 111
+    },
+    "A02": {
+      "bbox": [
+        19,
+        20,
+        46,
+        27
+      ],
+      "pixels": 111,
+      "changed": 111
+    },
+    "W01": {
+      "bbox": [
+        42,
+        25,
+        57,
+        46
+      ],
+      "pixels": 130,
+      "changed": 124
+    },
+    "W02": {
+      "bbox": [
+        42,
+        19,
+        61,
+        47
+      ],
+      "pixels": 243,
+      "changed": 237
+    },
+    "S01": {
+      "bbox": [
+        10,
+        33,
+        27,
+        51
+      ],
+      "pixels": 218,
+      "changed": 210
+    },
+    "T01": {
+      "bbox": null,
+      "pixels": 0,
+      "changed": 0
+    },
+    "P01": {
+      "bbox": null,
+      "pixels": 0,
+      "changed": 0
+    },
+    "A00": {
+      "bbox": null,
+      "pixels": 0,
+      "changed": 0
+    },
+    "B01": {
+      "bbox": null,
+      "pixels": 0,
+      "changed": 0
+    }
+  },
+  "notes": "Shield rendered in front of body; F01 baked into C01. Visual approval pending."
+}
