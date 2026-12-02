@@ -4,35 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>팔로워 1명 = 병사 1명 | 도트 전쟁 시뮬레이션</title>
-  <link rel="stylesheet" href="../world/pixel-theme.css?v=pixel-ui-1">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+  <link rel="stylesheet" href="../world/pixel-theme.css?v=pixel-ui-2">
   <style>
-    :root {
-      --bg-dark: var(--obs-bg);
-      --panel-bg: var(--obs-panel);
-      --panel-border: var(--obs-edge);
-      --gold: var(--obs-gold);
-      --red: #b13e53;
-      --green: #a9c888;
-      --text-light: var(--obs-text);
-      --text-muted: var(--obs-muted);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
 
     body {
-      background-color: var(--bg-dark);
-      background-image: radial-gradient(#273526 1px, transparent 1px);
-      background-size: 16px 16px;
-      color: var(--text-light);
-      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--obs-text);
+      font-size: 12px;
+      line-height: 1.5;
       display: flex;
       justify-content: center;
-      padding: 12px 10px 28px;
+      padding: 10px 10px 24px;
       min-height: 100vh;
     }
 
@@ -44,339 +28,239 @@
       gap: 10px;
     }
 
-    /* 픽셀 테두리 공통 스타일 */
-    .pixel-box {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      box-shadow: inset 0 2px #384a34, 2px 2px var(--obs-ink);
+    /* 창: 먹선 2px + 위·왼쪽 하이라이트 */
+    .window {
+      background: var(--obs-panel);
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 2px 2px 0 var(--obs-edge);
       padding: 12px;
-      position: relative;
+    }
+    .window h2 {
+      font-family: var(--obs-display);
+      font-size: 15px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .window h2 small { color: var(--obs-muted); font-family: var(--obs-font); font-size: 12px; margin-left: 6px; }
+
+    /* 슬롯: 창 안에 파인 칸 */
+    .slot {
+      background: var(--obs-inset);
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 0 2px 0 rgb(0 0 0 / .3);
     }
 
-    /* 헤더 */
-    .header {
-      text-align: center;
-      background: linear-gradient(180deg, #303e2b 0%, var(--panel-bg) 100%);
-    }
+    .alert { padding: 10px 12px; border: 2px solid var(--obs-ink); background: var(--obs-flame); color: var(--obs-text); }
 
+    /* 머리말 */
+    .intro { padding: 4px 2px 2px; }
     .era-badge {
       display: inline-block;
-      background: var(--gold);
-      color: #000;
-      font-weight: 900;
-      font-size: 12px;
-      padding: 4px 10px;
-      border: 2px solid #000;
-      margin-bottom: 10px;
-    }
-
-    .title {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      text-shadow: 2px 2px 0 #000;
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* 현황판 그리드 */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .stat-card {
-      background: var(--obs-inset);
-      border: 3px solid #000;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--gold);
-      text-shadow: 2px 2px 0 #000;
-    }
-
-    .countdown-box {
-      background: #331c24;
-      border: 3px solid #000;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .countdown-label {
-      font-size: 12px;
-      color: #ff9eb5;
+      background: var(--obs-gold);
+      color: var(--obs-ink);
       font-weight: 700;
-      margin-bottom: 4px;
+      padding: 2px 8px;
+      border: 2px solid var(--obs-ink);
+      margin-bottom: 8px;
     }
-
-    .countdown-timer {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 15px;
-      color: #fff;
-      text-shadow: 2px 2px 0 #000;
+    .title {
+      font-family: var(--obs-display);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.1;
+      text-shadow: 2px 2px 0 var(--obs-ink);
     }
+    .subtitle { color: var(--obs-muted); margin-top: 6px; }
 
-    /* 검색 섹션 */
-    .search-title {
-      font-size: 16px;
-      font-weight: 900;
-      margin-bottom: 10px;
-      display: flex;
+    /* 병력 집계 */
+    .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .tally div { padding: 8px 10px; }
+    .tally dt { color: var(--obs-muted); }
+    .tally dd { font-family: var(--obs-display); font-size: 15px; color: var(--obs-gold); margin-top: 2px; }
+
+    /* 토요일 전쟁: 유일한 붉은 칸 */
+    .war {
+      display: grid;
+      grid-template-columns: 40px 1fr;
       align-items: center;
-      gap: 6px;
+      gap: 4px 10px;
+      padding: 10px;
+      background: #3a1f1c;
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 2px 2px 0 #5a2c24;
+    }
+    .war-fire {
+      width: 40px;
+      height: 40px;
+      background: var(--obs-bark) url("../assets/world/primitive/E06.png") center 0 / 32px no-repeat;
+      border: 2px solid var(--obs-ink);
+      image-rendering: pixelated;
+    }
+    .war-label { font-weight: 700; color: #ffb9a6; }
+    .war-when { color: var(--obs-muted); }
+    .countdown-timer {
+      grid-column: 1 / -1;
+      font-family: var(--obs-font);
+      font-size: 24px; /* Galmuri11 12px 격자의 2배 */
+      line-height: 1.1;
+      white-space: nowrap;
+      color: var(--obs-text);
+      text-shadow: 2px 2px 0 var(--obs-ink);
+      font-variant-numeric: tabular-nums;
     }
 
-    .search-form {
-      display: flex;
-      gap: 8px;
-    }
-
+    /* 검색 */
+    .search-form { display: flex; gap: 6px; }
     .search-input {
       flex: 1;
-      background: var(--obs-inset);
-      border: 3px solid #000;
-      color: #fff;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 10px;
+      color: var(--obs-text);
+      font-size: 16px; /* iOS 입력 확대 방지 */
+      border-radius: 0;
       outline: none;
     }
-
-    .search-input::placeholder {
-      color: #566c86;
-    }
-
+    .search-input:focus-visible { outline: 2px solid var(--obs-bright); outline-offset: 2px; }
+    .search-input::placeholder { color: var(--obs-muted); font-size: 12px; }
     .search-btn {
-      background: var(--green);
-      color: #fff;
-      border: 3px solid #000;
-      box-shadow: inset -3px -3px 0px rgba(0,0,0,0.3), inset 3px 3px 0px rgba(255,255,255,0.3);
-      padding: 0 18px;
-      font-weight: 900;
-      font-size: 14px;
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      white-space: nowrap;
+      background: var(--obs-thatch);
+      color: var(--obs-ink);
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 0 2px 0 var(--obs-bright), inset 0 -4px 0 var(--obs-log);
+      font-weight: 700;
       cursor: pointer;
-      text-shadow: 1px 1px 0 #000;
     }
+    .search-btn:disabled { opacity: .5; cursor: default; }
+    .search-btn:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgb(0 0 0 / .3); }
+    .search-btn:focus-visible { outline: 2px solid var(--obs-bright); outline-offset: 2px; }
 
-    .search-btn:active {
-      transform: translateY(2px);
-    }
+    #resultArea { margin-top: 10px; display: none; }
 
     /* 검색 결과 카드 */
-    #resultArea {
-      margin-top: 16px;
-      display: none;
-    }
-
     .soldier-card {
       background: var(--obs-inset);
-      border: 3px solid var(--gold);
-      padding: 16px;
-      animation: popIn 0.25s ease-out;
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 0 0 0 2px var(--obs-gold);
+      padding: 12px;
     }
-
-    @keyframes popIn {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border-bottom: 2px dashed #333c57;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-    }
-
-    /* CSS 도트 캐릭터 아바타 */
+    .soldier-card + .soldier-card { margin-top: 8px; }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .pixel-avatar {
       width: 56px;
       height: 56px;
-      background: #333c57;
-      border: 3px solid #000;
+      flex: 0 0 56px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      position: relative;
+      background: var(--obs-panel);
+      border: 2px solid var(--obs-ink);
     }
-
+    .pixel-avatar canvas { width: 48px; height: 48px; image-rendering: pixelated; }
     .rank-tag {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border: 2px solid #000;
+      font-weight: 700;
+      padding: 0 6px;
+      border: 2px solid var(--obs-ink);
       margin-bottom: 4px;
     }
-
-    .rank-commander { background: var(--gold); color: #000; }
-    .rank-soldier { background: #566c86; color: #fff; }
-
-    .user-handle {
-      font-size: 17px;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .card-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .c-item {
-      background: #262b44;
-      padding: 8px 10px;
-      border: 2px solid #000;
-    }
-
-    .c-item span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
+    .rank-commander { background: var(--obs-gold); color: var(--obs-ink); }
+    .rank-soldier { background: var(--obs-lit); color: var(--obs-text); }
+    .user-handle { font-family: var(--obs-display); font-size: 15px; overflow-wrap: anywhere; }
+    .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .c-item { background: var(--obs-panel); border: 2px solid var(--obs-ink); padding: 6px 8px; }
+    .c-item span { display: block; color: var(--obs-muted); }
+    .c-item strong { font-weight: 700; }
 
     .not-found-box {
-      background: #262b44;
-      border: 3px solid #000;
-      padding: 16px;
-      text-align: center;
-      font-size: 13px;
-      line-height: 1.6;
+      background: var(--obs-inset);
+      border: 2px solid var(--obs-ink);
+      padding: 12px;
+      line-height: 1.7;
     }
-
     .insta-link-btn {
       display: inline-block;
-      margin-top: 10px;
-      background: var(--red);
-      color: #fff;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--obs-thatch);
+      color: var(--obs-ink);
+      border: 2px solid var(--obs-ink);
+      box-shadow: inset 0 2px 0 var(--obs-bright), inset 0 -4px 0 var(--obs-log);
+      font-weight: 700;
       text-decoration: none;
-      font-weight: 900;
-      padding: 8px 14px;
-      border: 2px solid #000;
-      font-size: 12px;
     }
 
-    /* 개국공신 5인 현황 */
-    .commander-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    /* 개국공신 5인: 선착순이라 번호가 곧 의미 */
+    .commander-list { display: flex; flex-direction: column; gap: 6px; }
     .commander-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 10px;
       background: var(--obs-inset);
-      border: 2px solid #000;
-      padding: 10px 12px;
-      font-size: 13px;
+      border: 2px solid var(--obs-ink);
     }
+    .commander-row strong { font-weight: 700; overflow-wrap: anywhere; text-align: right; }
+    .legion-name { color: var(--obs-gold); font-weight: 700; white-space: nowrap; }
+    .vacant { color: var(--obs-muted); text-align: right; }
 
-    .legion-name {
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .vacant {
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
+    .footer-note { color: var(--obs-muted); padding: 0 2px; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <p id="dashboardError" role="alert" hidden>공용 병사 명부를 불러오지 못했습니다. 새로고침해 주세요.</p>
-    <!-- 상단 헤더 -->
-    <div class="pixel-box header">
-      <div class="era-badge" id="dashboardEra" hidden></div>
-      <h1 class="title">⚔️ 팔로워 1명 = 병사 1명</h1>
+  <main class="container">
+    <p id="dashboardError" class="alert" role="alert" hidden>공용 병사 명부를 불러오지 못했습니다. 새로고침해 주세요.</p>
+
+    <header class="intro">
+      <span class="era-badge" id="dashboardEra" hidden></span>
+      <h1 class="title">팔로워 1명 = 병사 1명</h1>
       <p class="subtitle">매일 자정(00:00) 신규 팔로워 병력 소환 업데이트</p>
-    </div>
+    </header>
 
-    <!-- 병력 및 카운트다운 -->
-    <div class="pixel-box">
-      <div class="stats-grid" style="margin-bottom: 12px;">
-        <div class="stat-card">
-          <div class="stat-label">현재 총 아군 병력</div>
-          <div class="stat-value" id="totalTroops">—</div>
+    <section class="window" aria-label="병력과 다음 전쟁">
+      <dl class="tally">
+        <div class="slot"><dt>현재 총 아군 병력</dt><dd id="totalTroops">—</dd></div>
+        <div class="slot"><dt>현재 주력 무기</dt><dd>나무 몽둥이</dd></div>
+      </dl>
+      <div class="war">
+        <span class="war-fire" aria-hidden="true"></span>
+        <div>
+          <p class="war-label">제1차 부락 전쟁 개시까지</p>
+          <p class="war-when">한국 시간 토요일 21:00</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">현재 주력 무기</div>
-          <div class="stat-value" style="font-size: 16px; padding-top: 3px;">🪵 나무 몽둥이</div>
-        </div>
+        <p class="countdown-timer" id="countdown">0d 00h 00m 00s</p>
       </div>
+    </section>
 
-      <div class="countdown-box">
-        <div class="countdown-label">🔥 제1차 부락 전쟁 개시까지</div>
-        <div class="countdown-timer" id="countdown">00d 00h 00m 00s</div>
-      </div>
-    </div>
-
-    <!-- 병사 검색창 -->
-    <div class="pixel-box">
-      <div class="search-title">🔍 내 도트 병사 상태 조회</div>
+    <section class="window">
+      <h2>내 도트 병사 상태 조회</h2>
       <form class="search-form" id="searchForm">
-        <input 
-          type="text" 
-          id="usernameInput" 
-          class="search-input" 
-          placeholder="SNS 아이디 입력 (@ 제외)" 
-          required
-        />
+        <input type="text" id="usernameInput" class="search-input slot"
+          placeholder="SNS 아이디 입력 (@ 제외)" aria-label="SNS 아이디" required
+          autocomplete="off" autocapitalize="off" spellcheck="false" />
         <button type="submit" class="search-btn" disabled>검색</button>
       </form>
-
       <div id="resultArea"></div>
-    </div>
+    </section>
 
-    <!-- 개국공신 현황 -->
-    <div class="pixel-box">
-      <div class="search-title">👑 개국공신 (선착순 5명)</div>
-      <div class="commander-list" id="commanderList">
-        <!-- JS로 자동 렌더링 -->
-      </div>
-    </div>
+    <section class="window">
+      <h2>개국공신<small>선착순 5명</small></h2>
+      <div class="commander-list" id="commanderList"></div>
+    </section>
 
-    <div class="footer-note">
-      * 팔로우 후 다음 날 자정(00:00) 데이터 동기화 시 병사가 생성됩니다.<br>
-      * 언팔로우 시 전사(탈영) 처리되어 병력에서 제외됩니다.
-    </div>
-  </div>
+    <p class="footer-note">
+      팔로우 후 다음 날 자정(00:00) 데이터 동기화 때 병사가 생성됩니다.<br>
+      언팔로우하면 전사(탈영) 처리되어 병력에서 제외됩니다.
+    </p>
+  </main>
 
-  <script type="module" src="./dashboard.mjs"></script>
+  <script type="module" src="./dashboard.mjs?v=p0-1"></script>
 </body>
 </html>
