@@ -1,6 +1,8 @@
 import { publicSettlement } from "../world/data.mjs";
 import { founderTitle } from "../world/growth.mjs";
-import { updateCountdown } from "./countdown.mjs";
+import { renderCharacter } from "../engine/character-renderer.js";
+import { soldierToCharacter } from "../engine/character-generator.js";
+import { updateCountdown } from "./countdown.mjs?v=p0-1";
 
 const INSTAGRAM_URL = "https://www.instagram.com/";
 
@@ -19,6 +21,16 @@ function element(tag, className, text) {
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+}
+
+// 이모지 대신 실제 병사 도트 스프라이트를 표시한다 (구형 기기 글리프 깨짐 방지).
+function avatar(soldier) {
+    const box = element("div", "pixel-avatar");
+    const canvas = element("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    box.append(canvas);
+    renderCharacter(canvas, soldierToCharacter(soldier)).catch(error => console.error(error));
+    return box;
 }
 
 function showRoster({ roster, living, plan }) {
@@ -49,7 +61,7 @@ function showRoster({ roster, living, plan }) {
         title.append(element("div", `rank-tag ${isCommander ? "rank-commander" : "rank-soldier"}`,
             isCommander ? rankTitle : "이등병"),
             element("div", "user-handle", `@${found.username}`));
-        header.append(element("div", "pixel-avatar", isCommander ? "👑" : "🪓"), title);
+        header.append(avatar(found), title);
         const founderSlot = commanders.indexOf(found) + 1;
         const assignment = isCommander && era.id !== "modern"
             ? ["개국공신 순번", `${founderSlot}번`]
