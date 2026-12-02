@@ -1,13 +1,38 @@
+/* DOT WAR 관측소 공용 테마
+   색은 원시시대 월드 스프라이트에서 추출했다:
+   먹선 #282526(모든 스프라이트 외곽선), 통나무·볏짚(BD01 움막), 불씨(E06 모닥불), 풀(G01). */
 :root {
     color-scheme: dark;
-    --obs-bg: #121914;
-    --obs-panel: #202b20;
-    --obs-inset: #172117;
-    --obs-edge: #4c6047;
-    --obs-lit: #74876a;
-    --obs-ink: #0a110c;
-    --obs-text: #f6efda;
-    --obs-muted: #bbc7ae;
-    --obs-gold: #f0c576;
-    --obs-bright: #ffe1a4;
+
+    --obs-ink: #282526;      /* 먹선: 외곽선 */
+    --obs-bg: #18211d;       /* 밤숲: 바탕 */
+    --obs-dither: #1c2621;   /* 바탕 디더링 */
+    --obs-panel: #243129;    /* 이끼: 창 */
+    --obs-edge: #34463a;     /* 창 상단 하이라이트 */
+    --obs-inset: #1a241e;    /* 슬롯 */
+    --obs-lit: #3f5545;
+
+    --obs-text: #f3e9cf;     /* 뼛빛 */
+    --obs-muted: #a9ae96;
+    --obs-gold: #ffb758;     /* 불씨: 강조 */
+    --obs-bright: #ffe79a;
+    --obs-flame: #d75437;    /* 전쟁 */
+    --obs-thatch: #e4ac5c;   /* 볏짚: 주 버튼 */
+    --obs-log: #9c6134;      /* 통나무 */
+    --obs-bark: #603c29;
+    --obs-grass: #76a05a;
+
+    --obs-font: Galmuri11, system-ui, "Malgun Gothic", sans-serif;
+    --obs-display: Galmuri14, Galmuri11, system-ui, "Malgun Gothic", sans-serif;
+
+    /* 통나무 목책 9-slice 프레임 (8px). 지도와 팝업에만 사용한다. */
+    --obs-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23282526' d='M2 0h20v2H2zM2 22h20v2H2zM0 2h2v20H0zM22 2h2v20h-2zM6 6h12v2H6zM6 16h12v2H6zM6 8h2v8H6zM16 8h2v8h-2z'/%3E%3Cpath fill='%239c6134' d='M2 2h20v2H2zM2 20h20v2H2zM2 4h2v16H2zM20 4h2v16h-2z'/%3E%3Cpath fill='%23e4ac5c' d='M4 4h14v2H4zM4 6h2v14H4z'/%3E%3Cpath fill='%23603c29' d='M6 18h14v2H6zM18 4h2v14h-2z'/%3E%3C/svg%3E");
 }
+
+/* 픽셀 한글 폰트 (Galmuri, SIL OFL 1.1) */
+body {
+    font-family: var(--obs-font);
+    word-break: keep-all;
+    background: var(--obs-bg) repeating-conic-gradient(var(--obs-bg) 0 25%, var(--obs-dither) 0 50%) 0 0 / 4px 4px;
+}
+input, button, select, textarea { font-family: inherit; }
