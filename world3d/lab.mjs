@@ -2,10 +2,11 @@ import { Group } from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { publicWorld } from "../world/data.mjs";
 import { createGrid } from "../world/grid.mjs";
-import { createScene, drawTerrain } from "./scene.mjs";
+import { createConstruction, createScene, drawTerrain } from "./scene.mjs";
 
-import { createActor, createRoutine, sampleActor } from "../world/life.mjs";
-import { createResident, placeResident } from "./residents.mjs";
+import { createActor, sampleActor } from "../world/life.mjs";
+import { createResident, poseResident } from "./residents.mjs";
+import { ACTIVITIES, createVillageRoutine, settlementWork } from "./simulation.mjs";
 import { testResidents } from "./test-residents.mjs";
 
 const byId = id => document.getElementById(id);
@@ -19,21 +20,23 @@ async function start() {
     drawTerrain(grid.chunkAt(0, 0), chunk);
     scene.add(chunk);
 
-    const routine = createRoutine(grid, grid.chunkAt(0, 0));
-    const actors = testResidents.map(soldier => createActor(soldier, routine));
-    for (const actor of actors) {
-        sampleActor(actor, 0);
-        const model = createResident(actor);
-        placeResident(model, actor);
-        model.root.rotation.y = Math.PI / 4;
-        scene.add(model.root);
-    }
+    const home = grid.chunkAt(0, 0);
+    const routine = createVillageRoutine(grid, home);
+    const construction = createConstruction(home.zones.training);
+    chunk.add(construction.root);
     const roster = byId("residents");
-    for (const { soldier } of actors) {
+    const residents = testResidents.map(soldier => {
+        const actor = createActor(soldier, routine);
+        const model = createResident(actor);
         const item = document.createElement("li");
-        item.textContent = soldier.name;
         roster.append(item);
-    }
+        scene.add(model.root);
+        return { actor, model, item };
+    });
+    const actors = residents.map(resident => resident.actor);
+    const work = byId("work");
+    let lastHUD = -Infinity;
+    const startSeconds = performance.now() / 1000;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -62,7 +65,22 @@ async function start() {
     button.addEventListener("click", overview);
     byId("era").textContent = plan.era.name;
     byId("status").textContent = `${actors.length}명 · 테스트 주민`;
-    renderer.setAnimationLoop(() => {
+    renderer.setAnimationLoop(now => {
+        const seconds = Math.max(0, now / 1000 - startSeconds);
+        for (const { actor, model } of residents) {
+            sampleActor(actor, seconds);
+            poseResident(model, actor);
+        }
+        if (seconds - lastHUD >= .25) {
+            lastHUD = seconds;
+            const { materials, progress } = settlementWork(actors, seconds);
+            construction.walls.scale.y = Math.max(.02, progress);
+            construction.roof.visible = progress === 1;
+            work.textContent = `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`;
+            for (const { actor, item } of residents) {
+                item.textContent = `${actor.soldier.name} · ${ACTIVITIES[actor.activity]}`;
+            }
+        }
         controls.update();
         renderer.render(scene, camera);
     });

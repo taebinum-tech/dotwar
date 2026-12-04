@@ -59,3 +59,5 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
   border: 1px solid var(--line);
   font-size: 12px;
 }
+#work { margin: 6px 0 0; color: #47685f; font-size: 12px; }
+#residents { flex-direction: column; }

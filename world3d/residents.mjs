@@ -58,3 +58,16 @@ export function createResident(actor) {
 export function placeResident(model, actor) {
     model.root.position.set(actor.x / TILE_SIZE, 0, actor.y / TILE_SIZE);
 }
+
+export function poseResident(model, actor) {
+    placeResident(model, actor);
+    if (actor.moving) model.root.rotation.y = Math.atan2(actor.directionX, actor.directionY);
+    model.root.position.y = actor.activity === "rest" || actor.activity === "camp" ? -.073 : 0;
+    const stride = actor.moving ? Math.sin(actor.walkTime * 8.1) * .55 : 0;
+    const working = actor.activity === "gather" || actor.activity === "build";
+    for (let i = 0; i < 2; i++) {
+        const phase = i ? -1 : 1;
+        model.feet[i].rotation.x = phase * stride;
+        model.arms[i].rotation.x = working ? -.76 + Math.sin(actor.walkTime * 8 + i) * .45 : -phase * stride;
+    }
+}
