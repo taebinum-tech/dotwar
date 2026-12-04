@@ -18,9 +18,23 @@
     <p id="status" role="status">월드 로딩 중…</p>
     <p id="work"></p>
   </header>
-  <ul id="residents" aria-label="중심 마을 주민"></ul>
+  <aside id="resident-panel" aria-label="주민 관찰" hidden>
+    <form id="lookup">
+      <label class="sr-only" for="query">주민 이름, 계정 또는 병사 ID</label>
+      <input id="query" type="search" placeholder="이름 · 계정 · 병사 ID" maxlength="90" required>
+      <button type="submit">찾기</button>
+    </form>
+    <p id="selection" role="status"></p>
+    <ul id="residents" aria-label="중심 마을 주민"></ul>
+  </aside>
   <nav id="controls" aria-label="관찰 카메라">
     <button id="overview" type="button" disabled>전체 보기</button>
+    <select id="camera-mode" aria-label="카메라 모드" disabled>
+      <option value="free">자유 카메라</option>
+      <option value="follow">주민 추적</option>
+      <option value="first">1인칭</option>
+      <option value="third">3인칭</option>
+    </select>
     <a href="../">기존 월드 ↗</a>
   </nav>
   <script type="module" src="./lab.mjs"></script>

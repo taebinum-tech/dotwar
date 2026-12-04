@@ -61,7 +61,8 @@ export function placeResident(model, actor) {
 
 export function poseResident(model, actor) {
     placeResident(model, actor);
-    if (actor.moving) model.root.rotation.y = Math.atan2(actor.directionX, actor.directionY);
+    if (actor.moving) actor.heading = Math.atan2(actor.directionX, actor.directionY);
+    model.root.rotation.y = actor.heading ?? Math.PI / 4;
     model.root.position.y = actor.activity === "rest" || actor.activity === "camp" ? -.073 : 0;
     const stride = actor.moving ? Math.sin(actor.walkTime * 8.1) * .55 : 0;
     const working = actor.activity === "gather" || actor.activity === "build";
