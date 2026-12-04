@@ -1,3 +1,5 @@
+import { createStudio } from "./studio.mjs";
+import { studioAccess } from "./studio-access.mjs";
 import { Group } from "three";
 import { createCameraRig } from "./camera.mjs";
 import { publicWorld } from "../world/data.mjs";
@@ -53,7 +55,9 @@ async function start() {
     });
     const work = byId("work");
     let lastHUD = -Infinity;
-    const startSeconds = performance.now() / 1000;
+    let lastFrame = performance.now();
+    let seconds = 0;
+    let studio = null;
 
     const mode = byId("camera-mode");
     const selection = byId("selection");
@@ -76,6 +80,7 @@ async function start() {
     }
     for (const resident of residents) {
         resident.item?.addEventListener("click", () => {
+            if (studio?.playing) studio.stopPlayback();
             select(resident);
             changeMode(mode.value === "free" ? "follow" : mode.value);
         });
@@ -91,35 +96,51 @@ async function start() {
             selection.textContent = matches.length ? "계정이 여러 개입니다. 병사 ID로 검색하세요." : "일치하는 생존 주민이 없습니다.";
             return;
         }
+        if (studio?.playing) studio.stopPlayback();
         select(matches[0]);
         changeMode(mode.value === "free" ? "follow" : mode.value);
     });
-    function resize() {
-        camera.aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
+    function resize(portrait = studio?.portrait, recording = studio?.forcingPortrait) {
+        const width = stage.clientWidth;
+        const height = Math.max(1, stage.clientHeight);
+        camera.aspect = portrait ? 9 / 16 : width / height;
         camera.updateProjectionMatrix();
-        renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+        renderer.setPixelRatio(recording ? 1 : Math.min(window.devicePixelRatio, 1.5));
+        renderer.setSize(recording ? 1080 : width, recording ? 1920 : height, false);
     }
     resize();
     rig.overview();
-    new ResizeObserver(resize).observe(stage);
+    new ResizeObserver(() => resize()).observe(stage);
     const button = byId("overview");
     button.disabled = false;
     button.addEventListener("click", () => {
+        if (studio?.playing) studio.stopPlayback();
         mode.value = "free";
         if (rig.resident) rig.resident.model.root.visible = true;
         rig.overview();
     });
     mode.disabled = !residents.length;
     byId("resident-panel").hidden = !residents.length;
-    mode.addEventListener("change", () => changeMode(mode.value));
+    mode.addEventListener("change", () => {
+        const value = mode.value;
+        if (studio?.playing) studio.stopPlayback();
+        changeMode(value);
+    });
+    async function authorizeStudio() {
+        const expiresAt = await studioAccess();
+        if (!expiresAt) return;
+        if (studio) studio.authorize(expiresAt);
+        else studio = createStudio({ rig, renderer, resize, expiresAt, changeMode });
+    }
+    window.addEventListener("hashchange", authorizeStudio);
+    authorizeStudio();
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
     byId("status").textContent = `${count.format(actors.length)}명 · 영토 ${count.format(plan.chunkCount)}개${isDemo ? " · 테스트 주민" : ""}`;
-    let lastFrame;
     renderer.setAnimationLoop(now => {
-        const delta = Math.min(.1, (now - (lastFrame ?? now)) / 1000);
+        const elapsed = Math.max(0, (now - lastFrame) / 1000);
         lastFrame = now;
-        const seconds = Math.max(0, now / 1000 - startSeconds);
+        seconds += elapsed * (studio?.speed ?? 1);
         for (const { actor, model } of residents) {
             sampleActor(actor, seconds);
             poseResident(model, actor);
@@ -137,7 +158,7 @@ async function start() {
                 if (item) item.textContent = `${label(actor.soldier)} · ${ACTIVITIES[actor.activity]}`;
             }
         }
-        rig.update(delta);
+        if (!studio?.update(now)) rig.update(Math.min(.1, elapsed));
         if (rig.resident?.model) rig.resident.model.root.visible = rig.mode !== "first";
         renderer.render(scene, camera);
     });

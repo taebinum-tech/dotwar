@@ -91,3 +91,29 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
 #residents li { padding: 0; border: 0; }
 #residents button { width: 100%; min-height: 32px; text-align: left; padding: 4px 7px; }
 #residents button[aria-current] { background: #dae8df; color: #13443a; }
+
+body.portrait { background: #172d2a; }
+body.portrait #stage { width: min(100vw, 56.25dvh); height: auto; aspect-ratio: 9 / 16; margin: auto; }
+#studio {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: min(360px, calc(100vw - 48px));
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px #133b3320;
+}
+#studio h2 { margin: 0 0 8px; font-size: 18px; }
+#studio p { margin: 6px 0; font-size: 12px; }
+.studio-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.studio-row > * { font-size: 13px; }
+.studio-row label { padding: 6px; }
+.studio-row a { padding: 7px; color: var(--accent); }
+#studio button, #studio select, .file-button { border: 1px solid var(--line); min-height: 35px; }
+.file-button { position: relative; display: inline-flex; align-items: center; border-radius: 8px; }
+.file-button input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.file-button:focus-within { outline: 2px solid #bf714a; outline-offset: 2px; }
+body.clean :is(#hud, #controls, #resident-panel, #studio) { display: none !important; }
+#restore-ui { position: fixed; top: 12px; right: 12px; background: var(--panel); border-color: var(--line); }

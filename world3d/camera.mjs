@@ -14,6 +14,7 @@ export function createCameraRig(camera, canvas) {
     const position = new Vector3();
     const target = new Vector3();
     const direction = new Vector3();
+    const followOffset = new Vector3(4, 6, 5);
     let mode = "free";
     let resident = null;
     let snap = true;
@@ -55,7 +56,7 @@ export function createCameraRig(camera, canvas) {
             position.copy(target).addScaledVector(direction, -2.5);
             position.y += 1.15;
         } else {
-            position.copy(target).add(new Vector3(4, 6, 5));
+            position.copy(target).add(followOffset);
         }
         const blend = snap ? 1 : 1 - Math.exp(-delta * (mode === "first" ? 10 : 5));
         camera.position.lerp(position, blend);
@@ -64,5 +65,21 @@ export function createCameraRig(camera, canvas) {
         snap = false;
     }
 
-    return { overview, setMode, update, orbit, get mode() { return mode; }, get resident() { return resident; } };
+    function snapshot() {
+        return { position: camera.position.toArray(), target: orbit.target.toArray() };
+    }
+
+    function interpolate(from, to, progress) {
+        position.fromArray(to.position);
+        target.fromArray(to.target);
+        camera.position.fromArray(from.position).lerp(position, progress);
+        orbit.target.fromArray(from.target).lerp(target, progress);
+        if (camera.position.distanceToSquared(orbit.target) > .0064) camera.lookAt(orbit.target);
+    }
+
+    return {
+        overview, setMode, update, snapshot, interpolate, orbit,
+        get mode() { return mode; },
+        get resident() { return resident; }
+    };
 }
