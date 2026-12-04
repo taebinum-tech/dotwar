@@ -22,7 +22,7 @@ export function settlementPlan(config, livingPopulation) {
     return { era, visualEra, chunkCount: Math.max(1, Math.ceil(population / config.capacityPerChunk)) };
 }
 
-export function populate(grid, soldiers, config, plan) {
+export function populate(grid, soldiers, config, plan, makeRoutine = createRoutine) {
     const queue = [[0, 0]];
     const queued = new Set([tileKey(0, 0)]);
     for (let i = 0; i < plan.chunkCount; i++) {
@@ -43,7 +43,7 @@ export function populate(grid, soldiers, config, plan) {
         const index = Math.floor(i / config.capacityPerChunk);
         if (!routines.has(index)) {
             const [cx, cy] = queue[index];
-            routines.set(index, createRoutine(grid, grid.chunks.get(tileKey(cx, cy))));
+            routines.set(index, makeRoutine(grid, grid.chunks.get(tileKey(cx, cy))));
         }
         return createActor(soldier, routines.get(index));
     });

@@ -1,12 +1,13 @@
 import { Group } from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { publicWorld } from "../world/data.mjs";
-import { createGrid } from "../world/grid.mjs";
+import { createGrid, tileKey } from "../world/grid.mjs";
 import { createConstruction, createScene, drawTerrain } from "./scene.mjs";
 
-import { createActor, sampleActor } from "../world/life.mjs";
+import { sampleActor } from "../world/life.mjs";
 import { createResident, poseResident } from "./residents.mjs";
 import { ACTIVITIES, createVillageRoutine, settlementWork } from "./simulation.mjs";
+import { populate, settlementPlan } from "../world/growth.mjs";
 import { drawVillage } from "./buildings.mjs";
 import { testResidents } from "./test-residents.mjs";
 
@@ -14,28 +15,38 @@ const byId = id => document.getElementById(id);
 const stage = byId("stage");
 
 async function start() {
-    const { plan, atlas, layout } = await publicWorld();
+    const { roster, living, config, atlas, layout } = await publicWorld();
+    const isDemo = roster.length === 0;
+    const soldiers = isDemo ? testResidents : living;
+    const plan = settlementPlan(config, soldiers.length);
     const grid = createGrid(atlas, layout);
     const { renderer, scene, camera } = createScene(stage);
-    const chunk = new Group();
-    drawTerrain(grid.chunkAt(0, 0), chunk);
-    drawVillage(grid.chunkAt(0, 0), chunk, plan.era.id);
-    scene.add(chunk);
-
-    const home = grid.chunkAt(0, 0);
-    const routine = createVillageRoutine(grid, home);
-    const construction = createConstruction(home.zones.training);
-    chunk.add(construction.root);
-    const roster = byId("residents");
-    const residents = testResidents.map(soldier => {
-        const actor = createActor(soldier, routine);
+    const actors = populate(grid, soldiers, config, plan, (grid, chunk) => ({
+        ...createVillageRoutine(grid, chunk), chunkKey: tileKey(chunk.cx, chunk.cy)
+    }));
+    const villages = new Map();
+    for (const [key, chunk] of grid.chunks) {
+        const group = new Group();
+        drawTerrain(chunk, group);
+        drawVillage(chunk, group, plan.era.id);
+        const construction = createConstruction(chunk.zones.training);
+        group.add(construction.root);
+        scene.add(group);
+        villages.set(key, { construction, actors: [] });
+    }
+    const list = byId("residents");
+    const residents = actors.map(actor => {
+        const village = villages.get(actor.routine.chunkKey);
+        village.actors.push(actor);
         const model = createResident(actor);
-        const item = document.createElement("li");
-        roster.append(item);
+        let item = null;
+        if (actor.routine.chunkKey === "0,0") {
+            item = document.createElement("li");
+            list.append(item);
+        }
         scene.add(model.root);
         return { actor, model, item };
     });
-    const actors = residents.map(resident => resident.actor);
     const work = byId("work");
     let lastHUD = -Infinity;
     const startSeconds = performance.now() / 1000;
@@ -66,7 +77,8 @@ async function start() {
     button.disabled = false;
     button.addEventListener("click", overview);
     byId("era").textContent = plan.era.name;
-    byId("status").textContent = `${actors.length}명 · 테스트 주민`;
+    const count = new Intl.NumberFormat("ko-KR");
+    byId("status").textContent = `${count.format(actors.length)}명 · 영토 ${count.format(plan.chunkCount)}개${isDemo ? " · 테스트 주민" : ""}`;
     renderer.setAnimationLoop(now => {
         const seconds = Math.max(0, now / 1000 - startSeconds);
         for (const { actor, model } of residents) {
@@ -75,12 +87,15 @@ async function start() {
         }
         if (seconds - lastHUD >= .25) {
             lastHUD = seconds;
-            const { materials, progress } = settlementWork(actors, seconds);
-            construction.walls.scale.y = Math.max(.02, progress);
-            construction.roof.visible = progress === 1;
-            work.textContent = `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`;
+            for (const [key, { construction, actors }] of villages) {
+                const { materials, progress } = settlementWork(actors, seconds);
+                construction.root.visible = actors.length > 0;
+                construction.walls.scale.y = Math.max(.02, progress);
+                construction.roof.visible = progress === 1;
+                if (key === "0,0") work.textContent = `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`;
+            }
             for (const { actor, item } of residents) {
-                item.textContent = `${actor.soldier.name} · ${ACTIVITIES[actor.activity]}`;
+                if (item) item.textContent = `${actor.soldier.name ?? "@" + actor.soldier.username} · ${ACTIVITIES[actor.activity]}`;
             }
         }
         controls.update();
