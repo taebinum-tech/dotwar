@@ -6,6 +6,7 @@ import { createScene } from "./scene.mjs";
 import { ACTIVITIES } from "./simulation.mjs";
 import { founderTitle, settlementPlan } from "../world/growth.mjs";
 import { createTerritory } from "./territory.mjs";
+import { matchesSoldier, mountForcesPanel, normalizeSoldierQuery } from "./forces.mjs";
 import { testResidents } from "./test-residents.mjs";
 
 const byId = id => document.getElementById(id);
@@ -16,10 +17,11 @@ function updateText(element, next) {
 }
 
 async function start() {
-    const { roster, living, config, atlas, layout } = await publicWorld();
+    const { roster, living, plan: publicPlan, config, atlas, layout } = await publicWorld();
     const isDemo = roster.length === 0;
     const soldiers = isDemo ? testResidents : living;
-    const plan = settlementPlan(config, soldiers.length);
+    const plan = isDemo ? settlementPlan(config, soldiers.length) : publicPlan;
+    const forces = mountForcesPanel({ roster, living, era: publicPlan.era });
     const { renderer, scene, camera } = createScene(stage);
     const rig = createCameraRig(camera, renderer.domElement);
     const territory = createTerritory({ atlas, layout, soldiers, scene, plan, capacity: config.capacityPerChunk });
@@ -79,18 +81,18 @@ async function start() {
         mode.value = value;
         rig.setMode(value, selected);
     }
-    function follow(actor) {
+    function follow(actor, view = mode.value === "free" ? "follow" : mode.value) {
         if (studio?.playing) studio.stopPlayback();
         select(actor);
-        changeMode(mode.value === "free" ? "follow" : mode.value);
+        changeMode(view);
     }
     for (const [actor, item] of entries) item.addEventListener("click", () => follow(actor));
     function findResident(input) {
-        const query = input.trim().toLowerCase().replace(/^@/, "");
+        const query = normalizeSoldierQuery(input);
+        if (!query) return { index: -1 };
         let index = -1;
         for (const [i, soldier] of ordered.entries()) {
-            if (![soldier.name?.toLowerCase(), soldier.username.toLowerCase(),
-                soldier.soldierId.toLowerCase(), `${soldier.platform}:${soldier.username.toLowerCase()}`].includes(query)) continue;
+            if (!matchesSoldier(soldier, query)) continue;
             if (index !== -1) return { index: -1, ambiguous: true };
             index = i;
         }
@@ -104,6 +106,12 @@ async function start() {
             return;
         }
         follow(territory.loadSoldier(index));
+    });
+    forces.enableTracking(id => {
+        const { index } = findResident(id);
+        if (index === -1) return;
+        follow(territory.loadSoldier(index), "follow");
+        renderer.domElement.focus();
     });
     function resize(portrait = studio?.portrait, recording = studio?.forcingPortrait) {
         const width = stage.clientWidth;

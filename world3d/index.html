@@ -7,6 +7,7 @@
   <title>DOT WAR · 3D 월드</title>
   <link rel="icon" href="../assets/world/primitive/E06.png" type="image/png">
   <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./forces.css">
   <script type="importmap">
     {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}
   </script>
@@ -28,7 +29,7 @@
     <p id="selection" role="status"></p>
     <ul id="residents" aria-label="중심 마을 주민"></ul>
   </aside>
-  <nav id="controls" aria-label="관찰 카메라">
+  <nav id="controls" aria-label="월드 탐색">
     <button id="overview" type="button" disabled>전체 보기</button>
     <select id="camera-mode" aria-label="카메라 모드" disabled>
       <option value="free">자유 카메라</option>
@@ -38,8 +39,54 @@
     </select>
     <button id="residents-toggle" type="button" aria-controls="resident-panel" aria-expanded="false" hidden>주민</button>
     <button id="studio-toggle" type="button" aria-expanded="false" aria-controls="studio" hidden>촬영 스튜디오</button>
-    <a href="../">기존 월드 ↗</a>
+    <button id="open-forces" type="button" aria-haspopup="dialog" aria-controls="forces-dialog" disabled>병력 현황</button>
   </nav>
+  <dialog id="forces-dialog" aria-labelledby="forces-title">
+    <header class="forces-header">
+      <div>
+        <p id="forces-era"></p>
+        <h2 id="forces-title">병력 현황</h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="forces-close" aria-label="병력 현황 닫기" autofocus>×</button>
+      </form>
+    </header>
+    <div class="forces-content">
+      <section aria-labelledby="forces-strength">
+        <h3 id="forces-strength" class="sr-only">공개 병력 집계</h3>
+        <dl class="forces-totals">
+          <div><dt>등록 병력</dt><dd id="forces-total">—</dd></div>
+          <div><dt>생존</dt><dd id="forces-alive">—</dd></div>
+          <div><dt>전사</dt><dd id="forces-dead">—</dd></div>
+        </dl>
+        <p id="forces-empty" hidden>공개 명부에 등록된 병사가 없어요. 화면의 테스트 주민은 집계에서 제외돼요.</p>
+      </section>
+      <div class="forces-grid">
+        <section class="forces-card" aria-labelledby="forces-search-label">
+          <h3 id="forces-search-label">병사 찾기</h3>
+          <form id="forces-search">
+            <label class="sr-only" for="forces-query">SNS 계정 또는 병사 ID</label>
+            <input id="forces-query" type="search" placeholder="@SNS 계정 또는 병사 ID"
+              maxlength="90" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            <button type="submit">찾기</button>
+          </form>
+          <p id="forces-message" role="status"></p>
+          <ul id="forces-results" aria-label="병사 검색 결과"></ul>
+        </section>
+        <section class="forces-card" aria-labelledby="forces-command-title">
+          <h3 id="forces-command-title">개국공신</h3>
+          <ol id="forces-commanders"></ol>
+        </section>
+      </div>
+      <section class="forces-war" aria-labelledby="forces-war-title">
+        <div>
+          <h3 id="forces-war-title">다음 전쟁</h3>
+          <p>토요일 21:00 · 한국 시간</p>
+        </div>
+        <time id="forces-countdown"></time>
+      </section>
+    </div>
+  </dialog>
   <aside id="studio" aria-labelledby="studio-label" hidden>
     <h2 id="studio-label">촬영 스튜디오</h2>
     <div class="studio-row">
