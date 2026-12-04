@@ -65,6 +65,23 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     }
 
     const home = load({ cx: 0, cy: 0, index: 0 });
+    const homeChunk = grid.chunkAt(0, 0);
+    const locations = {
+        "모닥불": ["E06", "camp"],
+        "창고": ["BD04", "supply"],
+        "훈련장": ["BD05", "training"],
+        "거처": ["BD01", "rest"],
+        "집결지": ["BD03", "legion"]
+    };
+
+    function locate(label) {
+        if (label === "중앙 광장") return [8, .35, 8];
+        const [objectId, zoneId] = locations[label];
+        const object = homeChunk.objects.find(candidate => candidate.id === objectId);
+        if (object) return [object.x / TILE_SIZE, .45, object.y / TILE_SIZE];
+        const zone = homeChunk.zones[zoneId];
+        return [zone.x + .5, .35, zone.y + .5];
+    }
 
     function loadSoldier(index) {
         const wanted = Math.floor(index / capacity);
@@ -105,7 +122,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         return heading;
     }
 
-    function draw(camera, target, seconds, tracked, hiddenActor) {
+    function draw(camera, target, seconds, tracked, hiddenActor, selectedActor) {
         indexTerritory();
         camera.updateMatrixWorld();
         frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -145,7 +162,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         work(home, seconds);
         if (villages.size <= cacheLimit) return;
         for (const [key, village] of villages) {
-            if (village === home || village.group.visible || village.actors.includes(tracked)) continue;
+            if (village === home || village.group.visible || village.actors.includes(tracked) || village.actors.includes(selectedActor)) continue;
             village.group.traverse(node => { if (node.isInstancedMesh) node.dispose(); });
             scene.remove(village.group);
             villages.delete(key);
@@ -154,5 +171,5 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         }
     }
 
-    return { home, ordered, loadSoldier, sample, eyeHeading, draw };
+    return { home, ordered, loadSoldier, sample, eyeHeading, locate, draw };
 }

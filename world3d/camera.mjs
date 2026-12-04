@@ -26,13 +26,22 @@ export function createCameraRig(camera, canvas) {
         snap = true;
     }
 
+    function overviewPose(high = false) {
+        const scale = Math.max(.86, Math.min(2.65, 1.02 / camera.aspect));
+        return {
+            position: high ? [8 + 9 * scale, 29 * scale, 8 + 12 * scale] :
+                [8 + 16 * scale, 17 * scale, 8 + 19 * scale],
+            target: [8, 0, 8]
+        };
+    }
+
     function overview() {
         setMode("free");
-        const scale = Math.max(.86, Math.min(2.65, 1.02 / camera.aspect));
         orbit.enableDamping = false;
         orbit.update();
-        orbit.target.set(8, 0, 8);
-        camera.position.set(8 + 16 * scale, 17 * scale, 8 + 19 * scale);
+        const pose = overviewPose();
+        orbit.target.fromArray(pose.target);
+        camera.position.fromArray(pose.position);
         orbit.update();
         orbit.enableDamping = true;
     }
@@ -77,8 +86,17 @@ export function createCameraRig(camera, canvas) {
         if (camera.position.distanceToSquared(orbit.target) > .0064) camera.lookAt(orbit.target);
     }
 
+    function shotPose(shot, actor, locate) {
+        if (shot.type === "overview") return overviewPose(shot.high);
+        const point = actor ? [actor.x / TILE_SIZE, .62, actor.y / TILE_SIZE] : locate(shot.label);
+        const offset = shot.high ? [1.8, 5.5, 2.6] :
+            shot.close ? [1.6, 1.5, 2.15] :
+            shot.type === "follow" ? [3.2, 3.5, 4.2] : [2.6, 2.7, 3.55];
+        return { position: point.map((value, i) => value + offset[i]), target: point };
+    }
+
     return {
-        overview, setMode, update, snapshot, interpolate, orbit,
+        overview, shotPose, setMode, update, snapshot, interpolate, orbit,
         get mode() { return mode; },
         get resident() { return resident; }
     };

@@ -85,21 +85,22 @@ async function start() {
         changeMode(mode.value === "free" ? "follow" : mode.value);
     }
     for (const [actor, item] of entries) item.addEventListener("click", () => follow(actor));
-    lookup.addEventListener("submit", event => {
-        event.preventDefault();
-        const query = byId("query").value.trim().toLowerCase().replace(/^@/, "");
+    function findResident(input) {
+        const query = input.trim().toLowerCase().replace(/^@/, "");
         let index = -1;
         for (const [i, soldier] of ordered.entries()) {
             if (![soldier.name?.toLowerCase(), soldier.username.toLowerCase(),
                 soldier.soldierId.toLowerCase(), `${soldier.platform}:${soldier.username.toLowerCase()}`].includes(query)) continue;
-            if (index !== -1) {
-                selection.textContent = "계정이 여러 개입니다. 병사 ID로 검색하세요.";
-                return;
-            }
+            if (index !== -1) return { index: -1, ambiguous: true };
             index = i;
         }
+        return { index, label: index === -1 ? "" : label(ordered[index]) };
+    }
+    lookup.addEventListener("submit", event => {
+        event.preventDefault();
+        const { index, ambiguous } = findResident(byId("query").value);
         if (index === -1) {
-            selection.textContent = "일치하는 생존 주민이 없습니다.";
+            selection.textContent = ambiguous ? "계정이 여러 개입니다. 병사 ID로 검색하세요." : "일치하는 생존 주민이 없습니다.";
             return;
         }
         follow(territory.loadSoldier(index));
@@ -133,7 +134,7 @@ async function start() {
         const expiresAt = await studioAccess();
         if (!expiresAt) return;
         if (studio) studio.authorize(expiresAt);
-        else studio = createStudio({ rig, renderer, resize, expiresAt, changeMode });
+        else studio = createStudio({ rig, renderer, resize, expiresAt, changeMode, findResident, territory });
     }
     window.addEventListener("hashchange", authorizeStudio);
     authorizeStudio();
@@ -146,11 +147,12 @@ async function start() {
         seconds += elapsed * (studio?.speed ?? 1);
         const tracked = rig.resident;
         if (tracked) territory.sample(tracked, seconds);
-        if (!studio?.update(now)) {
+        if (!studio?.update(now, seconds)) {
             const eyeHeading = rig.mode === "first" && tracked ? territory.eyeHeading(tracked) : undefined;
             rig.update(Math.min(.1, elapsed), eyeHeading);
         }
-        territory.draw(camera, rig.orbit.target, seconds, tracked, rig.mode === "first" ? tracked : null);
+        territory.draw(camera, rig.orbit.target, seconds, studio?.cameraActor ?? tracked,
+            rig.mode === "first" ? tracked : null, tracked);
         if (seconds - lastHUD >= .25) {
             lastHUD = seconds;
             const { materials, progress } = home.work;

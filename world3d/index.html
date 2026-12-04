@@ -57,6 +57,20 @@
       <button id="record" type="button">녹화</button>
       <a id="recording" hidden>영상 저장</a>
     </div>
+    <details id="shot-settings">
+      <summary>촬영 지시</summary>
+      <label class="sr-only" for="shot-script">한국어 촬영 지시</label>
+      <textarea id="shot-script" rows="4" maxlength="1600" aria-describedby="shot-hint"
+        placeholder="마을 전체를 3초 보여줘. 마루를 5초간 따라가. 모닥불을 3초 비춰줘."></textarea>
+      <p id="shot-hint">한 문장에 한 장면. 시간을 생략하면 3초씩 촬영해요.</p>
+      <div class="studio-row">
+        <button id="shot-example" type="button">예시 넣기</button>
+        <button id="preview-shots" type="button">미리 재생</button>
+        <button id="record-shots" type="button">자동 녹화</button>
+        <button id="stop-shots" type="button" disabled>중지</button>
+      </div>
+      <p id="shot-status" role="status"></p>
+    </details>
     <p id="waypoints"></p>
     <div class="studio-row">
       <button id="add-point" type="button">지점 추가</button>
