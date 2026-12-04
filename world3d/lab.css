@@ -92,7 +92,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
 #residents button { width: 100%; min-height: 32px; text-align: left; padding: 4px 7px; }
 #residents button[aria-current] { background: #dae8df; color: #13443a; }
 
-body.portrait { background: #172d2a; }
+body.portrait { display: grid; place-items: center; min-height: 100dvh; background: #172d2a; }
 body.portrait #stage { width: min(100vw, 56.25dvh); height: auto; aspect-ratio: 9 / 16; margin: auto; }
 #studio {
   position: fixed;

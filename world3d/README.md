@@ -21,3 +21,17 @@ node world3d/tools/studio-grant.mjs link ../dotwar-studio-keys/private.pem http:
 - 녹화는 1080×1920이며 한 클립은 최대 2분입니다. 브라우저가 지원하는 형식(WebM 또는 MP4)으로 저장합니다.
 - 카메라 지점 사이의 재생 간격은 2초입니다. 최대 40개 지점을 현재 브라우저에 저장하거나 JSON으로 내보낼 수 있습니다.
 - 배속은 현재 탭의 시뮬레이션에만 적용됩니다. 숨긴 UI는 **UI 표시** 또는 Esc로 복구합니다.
+
+## 브라우저 검수
+
+저장소 루트에서 `python -m http.server 3000`을 실행합니다. 테스트는 Chromium, `playwright-core`, 녹화 확인용 `ffprobe`를 사용합니다. 다음 명령은 도구를 임시 디렉터리에 설치하고 실제 브라우저에서 실행합니다.
+
+```sh
+npm install --prefix /tmp/dotwar-browser playwright-core@1.58.2
+export NODE_PATH=/tmp/dotwar-browser/node_modules
+node world3d/tests/mobile.cjs
+node world3d/tests/studio.cjs
+node world3d/tests/territory.cjs
+```
+
+기본 Chromium 실행 파일은 `/usr/bin/chromium`입니다. 설치 경로가 다르면 `DOTWAR_CHROMIUM`을 지정합니다. 기본 서버 루트는 `http://127.0.0.1:3000/`입니다. 서버 주소가 다르면 끝에 슬래시가 있는 루트를 `DOTWAR_TEST_URL`로 설정합니다. 테스트는 공개 명부 파일을 바꾸지 않고 브라우저 요청에만 검수 데이터를 응답합니다.

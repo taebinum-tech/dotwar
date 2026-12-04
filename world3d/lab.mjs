@@ -1,58 +1,39 @@
 import { createStudio } from "./studio.mjs";
 import { studioAccess } from "./studio-access.mjs";
-import { Group } from "three";
 import { createCameraRig } from "./camera.mjs";
 import { publicWorld } from "../world/data.mjs";
-import { createGrid, tileKey } from "../world/grid.mjs";
-import { createConstruction, createScene, drawTerrain } from "./scene.mjs";
-
-import { sampleActor } from "../world/life.mjs";
-import { createResident, poseResident } from "./residents.mjs";
-import { ACTIVITIES, createVillageRoutine, settlementWork } from "./simulation.mjs";
-import { founderTitle, populate, settlementPlan } from "../world/growth.mjs";
-import { drawVillage } from "./buildings.mjs";
+import { createScene } from "./scene.mjs";
+import { ACTIVITIES } from "./simulation.mjs";
+import { founderTitle, settlementPlan } from "../world/growth.mjs";
+import { createTerritory } from "./territory.mjs";
 import { testResidents } from "./test-residents.mjs";
 
 const byId = id => document.getElementById(id);
 const stage = byId("stage");
+
+function updateText(element, next) {
+    if (element.textContent !== next) element.textContent = next;
+}
 
 async function start() {
     const { roster, living, config, atlas, layout } = await publicWorld();
     const isDemo = roster.length === 0;
     const soldiers = isDemo ? testResidents : living;
     const plan = settlementPlan(config, soldiers.length);
-    const grid = createGrid(atlas, layout);
     const { renderer, scene, camera } = createScene(stage);
     const rig = createCameraRig(camera, renderer.domElement);
-    const actors = populate(grid, soldiers, config, plan, (grid, chunk) => ({
-        ...createVillageRoutine(grid, chunk), chunkKey: tileKey(chunk.cx, chunk.cy)
-    }));
-    const villages = new Map();
-    for (const [key, chunk] of grid.chunks) {
-        const group = new Group();
-        drawTerrain(chunk, group);
-        drawVillage(chunk, group, plan.era.id);
-        const construction = createConstruction(chunk.zones.training);
-        group.add(construction.root);
-        scene.add(group);
-        villages.set(key, { construction, actors: [] });
-    }
+    const territory = createTerritory({ atlas, layout, soldiers, scene, plan, capacity: config.capacityPerChunk });
+    const { home, ordered } = territory;
     const list = byId("residents");
-    const residents = actors.map(actor => {
-        const village = villages.get(actor.routine.chunkKey);
-        village.actors.push(actor);
-        const model = createResident(actor);
-        let item = null;
-        if (actor.routine.chunkKey === "0,0") {
-            const entry = document.createElement("li");
-            item = document.createElement("button");
-            item.type = "button";
-            entry.append(item);
-            list.append(entry);
-        }
-        scene.add(model.root);
-        return { actor, model, item };
-    });
+    const entries = new Map();
+    for (const actor of home.actors.slice(0, 24)) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        item.append(button);
+        list.append(item);
+        entries.set(actor, button);
+    }
     const work = byId("work");
     let lastHUD = -Infinity;
     let lastFrame = performance.now();
@@ -64,14 +45,14 @@ async function start() {
     const residentToggle = byId("residents-toggle");
     const mobile = matchMedia("(max-width: 720px), (max-width: 940px) and (max-height: 480px)");
     new ResizeObserver(([entry]) => {
-        const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.offsetHeight;
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
         if (height) document.body.style.setProperty("--controls-height", height + "px");
     }).observe(byId("controls"));
     function showResidents(open) {
-        residentPanel.hidden = !open || !residents.length;
+        residentPanel.hidden = !open || !soldiers.length;
         residentToggle.setAttribute("aria-expanded", String(!residentPanel.hidden));
     }
-    residentToggle.hidden = !residents.length;
+    residentToggle.hidden = !soldiers.length;
     showResidents(!mobile.matches);
     mobile.addEventListener("change", () => showResidents(!mobile.matches));
     residentToggle.addEventListener("click", () => {
@@ -85,48 +66,51 @@ async function start() {
     const lookup = byId("lookup");
     let selected = null;
     const label = soldier => soldier.name ?? "@" + soldier.username;
-    function select(resident) {
-        selected?.item?.removeAttribute("aria-current");
-        selected = resident;
-        selected.item?.setAttribute("aria-current", "true");
-        const soldier = resident.actor.soldier;
+    function select(actor) {
+        entries.get(selected)?.removeAttribute("aria-current");
+        selected = actor;
+        entries.get(actor)?.setAttribute("aria-current", "true");
+        const { soldier } = actor;
         const title = soldier.rank === "commander" ? founderTitle(plan.era) + " · " : "";
         selection.textContent = `${label(soldier)} · ${title}${soldier.soldierId}`;
     }
     function changeMode(value) {
-        if (value !== "free" && !selected && residents.length) select(residents[0]);
+        if (value !== "free" && !selected && home.actors.length) select(home.actors[0]);
         mode.value = value;
-        if (rig.resident) rig.resident.model.root.visible = true;
         rig.setMode(value, selected);
     }
-    for (const resident of residents) {
-        resident.item?.addEventListener("click", () => {
-            if (studio?.playing) studio.stopPlayback();
-            select(resident);
-            changeMode(mode.value === "free" ? "follow" : mode.value);
-        });
+    function follow(actor) {
+        if (studio?.playing) studio.stopPlayback();
+        select(actor);
+        changeMode(mode.value === "free" ? "follow" : mode.value);
     }
+    for (const [actor, item] of entries) item.addEventListener("click", () => follow(actor));
     lookup.addEventListener("submit", event => {
         event.preventDefault();
         const query = byId("query").value.trim().toLowerCase().replace(/^@/, "");
-        const matches = residents.filter(({ actor: { soldier } }) => [
-            soldier.name?.toLowerCase(), soldier.username.toLowerCase(),
-            soldier.soldierId.toLowerCase(), `${soldier.platform}:${soldier.username.toLowerCase()}`
-        ].includes(query));
-        if (matches.length !== 1) {
-            selection.textContent = matches.length ? "계정이 여러 개입니다. 병사 ID로 검색하세요." : "일치하는 생존 주민이 없습니다.";
+        let index = -1;
+        for (const [i, soldier] of ordered.entries()) {
+            if (![soldier.name?.toLowerCase(), soldier.username.toLowerCase(),
+                soldier.soldierId.toLowerCase(), `${soldier.platform}:${soldier.username.toLowerCase()}`].includes(query)) continue;
+            if (index !== -1) {
+                selection.textContent = "계정이 여러 개입니다. 병사 ID로 검색하세요.";
+                return;
+            }
+            index = i;
+        }
+        if (index === -1) {
+            selection.textContent = "일치하는 생존 주민이 없습니다.";
             return;
         }
-        if (studio?.playing) studio.stopPlayback();
-        select(matches[0]);
-        changeMode(mode.value === "free" ? "follow" : mode.value);
+        follow(territory.loadSoldier(index));
     });
     function resize(portrait = studio?.portrait, recording = studio?.forcingPortrait) {
         const width = stage.clientWidth;
         const height = Math.max(1, stage.clientHeight);
         camera.aspect = portrait ? 9 / 16 : width / height;
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(recording ? 1 : Math.min(window.devicePixelRatio, 1.5));
+        const ratio = recording ? 1 : Math.min(window.devicePixelRatio, 1.5);
+        if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
         renderer.setSize(recording ? 1080 : width, recording ? 1920 : height, false);
     }
     resize();
@@ -137,10 +121,9 @@ async function start() {
     button.addEventListener("click", () => {
         if (studio?.playing) studio.stopPlayback();
         mode.value = "free";
-        if (rig.resident) rig.resident.model.root.visible = true;
         rig.overview();
     });
-    mode.disabled = !residents.length;
+    mode.disabled = !soldiers.length;
     mode.addEventListener("change", () => {
         const value = mode.value;
         if (studio?.playing) studio.stopPlayback();
@@ -156,30 +139,26 @@ async function start() {
     authorizeStudio();
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
-    byId("status").textContent = `${count.format(actors.length)}명 · 영토 ${count.format(plan.chunkCount)}개${isDemo ? " · 테스트 주민" : ""}`;
+    byId("status").textContent = `${count.format(soldiers.length)}명 · 영토 ${count.format(plan.chunkCount)}개${isDemo ? " · 테스트 주민" : ""}`;
     renderer.setAnimationLoop(now => {
         const elapsed = Math.max(0, (now - lastFrame) / 1000);
         lastFrame = now;
         seconds += elapsed * (studio?.speed ?? 1);
-        for (const { actor, model } of residents) {
-            sampleActor(actor, seconds);
-            poseResident(model, actor);
+        const tracked = rig.resident;
+        if (tracked) territory.sample(tracked, seconds);
+        if (!studio?.update(now)) {
+            const eyeHeading = rig.mode === "first" && tracked ? territory.eyeHeading(tracked) : undefined;
+            rig.update(Math.min(.1, elapsed), eyeHeading);
         }
+        territory.draw(camera, rig.orbit.target, seconds, tracked, rig.mode === "first" ? tracked : null);
         if (seconds - lastHUD >= .25) {
             lastHUD = seconds;
-            for (const [key, { construction, actors }] of villages) {
-                const { materials, progress } = settlementWork(actors, seconds);
-                construction.root.visible = actors.length > 0;
-                construction.walls.scale.y = Math.max(.02, progress);
-                construction.roof.visible = progress === 1;
-                if (key === "0,0") work.textContent = `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`;
-            }
-            for (const { actor, item } of residents) {
-                if (item) item.textContent = `${label(actor.soldier)} · ${ACTIVITIES[actor.activity]}`;
+            const { materials, progress } = home.work;
+            updateText(work, `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`);
+            for (const [actor, item] of entries) {
+                updateText(item, `${label(actor.soldier)} · ${ACTIVITIES[actor.activity]}`);
             }
         }
-        if (!studio?.update(now)) rig.update(Math.min(.1, elapsed));
-        if (rig.resident?.model) rig.resident.model.root.visible = rig.mode !== "first";
         renderer.render(scene, camera);
     });
 }

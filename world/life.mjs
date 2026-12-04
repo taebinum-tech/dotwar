@@ -67,6 +67,6 @@ export function sampleActor(actor, seconds) {
     actor.moving = step.activity === "walk";
     actor.activity = step.activity;
     actor.walkTime = elapsed;
-    actor.directionX = step.to.x - step.from.x;
-    actor.directionY = step.to.y - step.from.y;
+    actor.directionX = step.directionX ?? step.to.x - step.from.x;
+    actor.directionY = step.directionY ?? step.to.y - step.from.y;
 }

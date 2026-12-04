@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial } from "three";
+import { BoxGeometry, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Mesh, MeshStandardMaterial } from "three";
 import { soldierToCharacter } from "../engine/character-generator.js";
 import { TILE_SIZE } from "../world/grid.mjs";
 
@@ -55,13 +55,14 @@ export function createResident(actor) {
     return { root, arms, feet };
 }
 
-export function placeResident(model, actor) {
-    model.root.position.set(actor.x / TILE_SIZE, 0, actor.y / TILE_SIZE);
+export function sampleHeading(actor) {
+    if (actor.directionX !== 0 || actor.directionY !== 0) {
+        actor.heading = Math.atan2(actor.directionX, actor.directionY);
+    }
 }
 
-export function poseResident(model, actor) {
-    placeResident(model, actor);
-    if (actor.moving) actor.heading = Math.atan2(actor.directionX, actor.directionY);
+function poseResident(model, actor) {
+    model.root.position.set(actor.x / TILE_SIZE, 0, actor.y / TILE_SIZE);
     model.root.rotation.y = actor.heading ?? Math.PI / 4;
     model.root.position.y = actor.activity === "rest" || actor.activity === "camp" ? -.073 : 0;
     const stride = actor.moving ? Math.sin(actor.walkTime * 8.1) * .55 : 0;
@@ -71,4 +72,49 @@ export function poseResident(model, actor) {
         model.feet[i].rotation.x = phase * stride;
         model.arms[i].rotation.x = working ? -.76 + Math.sin(actor.walkTime * 8 + i) * .45 : -phase * stride;
     }
+    model.root.updateMatrixWorld(true);
+}
+
+const instancedMaterial = new MeshStandardMaterial({ color: 0xffffff, roughness: .95 });
+
+export function createResidentBatch(group, actors) {
+    const models = actors.map(actor => {
+        const model = createResident(actor);
+        const parts = [];
+        model.root.traverse(object => { if (object.isMesh) parts.push(object); });
+        return { actor, model, parts };
+    });
+    const batches = new Map([box, round].map(geometry => {
+        const capacity = models.reduce((sum, { parts }) => sum + parts.filter(part => part.geometry === geometry).length, 0);
+        if (!capacity) return [geometry, null];
+        const mesh = new InstancedMesh(geometry, instancedMaterial, capacity);
+        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        mesh.frustumCulled = false;
+        mesh.count = 0;
+        group.add(mesh);
+        return [geometry, { mesh, included: undefined }];
+    }));
+
+    return function draw(hiddenActor) {
+        for (const batch of batches.values()) {
+            if (batch) batch.mesh.count = 0;
+        }
+        for (const { actor, model, parts } of models) {
+            if (actor === hiddenActor) continue;
+            poseResident(model, actor);
+            for (const part of parts) {
+                const batch = batches.get(part.geometry);
+                const { mesh } = batch;
+                mesh.setMatrixAt(mesh.count, part.matrixWorld);
+                if (batch.included !== hiddenActor) mesh.setColorAt(mesh.count, part.material.color);
+                mesh.count++;
+            }
+        }
+        for (const batch of batches.values()) {
+            if (!batch) continue;
+            batch.mesh.instanceMatrix.needsUpdate = true;
+            if (batch.included !== hiddenActor && batch.mesh.instanceColor) batch.mesh.instanceColor.needsUpdate = true;
+            batch.included = hiddenActor;
+        }
+    };
 }

@@ -22,12 +22,12 @@ export function settlementPlan(config, livingPopulation) {
     return { era, visualEra, chunkCount: Math.max(1, Math.ceil(population / config.capacityPerChunk)) };
 }
 
-export function populate(grid, soldiers, config, plan, makeRoutine = createRoutine) {
+export function* settlementChunks(chunkCount) {
     const queue = [[0, 0]];
     const queued = new Set([tileKey(0, 0)]);
-    for (let i = 0; i < plan.chunkCount; i++) {
+    for (let i = 0; i < chunkCount; i++) {
         const [cx, cy] = queue[i];
-        grid.addChunk(cx, cy);
+        yield { cx, cy, index: i };
         for (const [dx, dy] of DIRECTIONS) {
             const x = cx + dx;
             const y = cy + dy;
@@ -37,14 +37,18 @@ export function populate(grid, soldiers, config, plan, makeRoutine = createRouti
             queue.push([x, y]);
         }
     }
+}
+
+export function orderSoldiers(soldiers) {
+    return soldiers.slice().sort((a, b) => Number(a.soldierId.slice(4)) - Number(b.soldierId.slice(4)));
+}
+
+export function populate(grid, soldiers, config, plan) {
+    const chunks = Array.from(settlementChunks(plan.chunkCount), ({ cx, cy }) => grid.addChunk(cx, cy));
     const routines = new Map();
-    const sorted = soldiers.slice().sort((a, b) => Number(a.soldierId.slice(4)) - Number(b.soldierId.slice(4)));
-    return sorted.map((soldier, i) => {
+    return orderSoldiers(soldiers).map((soldier, i) => {
         const index = Math.floor(i / config.capacityPerChunk);
-        if (!routines.has(index)) {
-            const [cx, cy] = queue[index];
-            routines.set(index, makeRoutine(grid, grid.chunks.get(tileKey(cx, cy))));
-        }
+        if (!routines.has(index)) routines.set(index, createRoutine(grid, chunks[index]));
         return createActor(soldier, routines.get(index));
     });
 }

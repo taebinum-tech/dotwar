@@ -20,6 +20,14 @@ const constructionGoal = 16;
 export function createVillageRoutine(grid, chunk) {
     const localGrid = { walkable: (x, y) => grid.chunkAt(x, y) === chunk && grid.walkable(x, y) };
     const routine = createRoutine(localGrid, chunk, villageStops);
+    let incoming = routine.steps.at(-1);
+    for (const step of routine.steps) {
+        if (step.activity === "walk") incoming = step;
+        else {
+            step.directionX = incoming.to.x - incoming.from.x;
+            step.directionY = incoming.to.y - incoming.from.y;
+        }
+    }
     routine.deliveries = routine.steps.find(step => step.activity === "gather").start + villageStops[1].seconds;
     routine.shifts = routine.steps.find(step => step.activity === "build").start + villageStops[2].seconds;
     return routine;

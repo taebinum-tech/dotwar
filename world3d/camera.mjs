@@ -37,21 +37,21 @@ export function createCameraRig(camera, canvas) {
         orbit.enableDamping = true;
     }
 
-    function update(delta) {
+    function update(delta, eyeHeading) {
         if (mode === "free") {
             orbit.update(delta);
             return;
         }
         if (!resident) return;
-        const { actor } = resident;
-        const heading = actor.heading ?? Math.PI / 4;
+        const actor = resident;
+        const heading = (mode === "first" ? eyeHeading : actor.heading) ?? Math.PI / 4;
         target.set(actor.x / TILE_SIZE, .64, actor.y / TILE_SIZE);
         direction.set(Math.sin(heading), 0, Math.cos(heading));
         if (mode === "first") {
             position.copy(target).addScaledVector(direction, .20);
-            position.y = .82;
+            position.y = .86;
             target.copy(position).addScaledVector(direction, 4);
-            target.y += .03;
+            target.y -= .18;
         } else if (mode === "third") {
             position.copy(target).addScaledVector(direction, -2.5);
             position.y += 1.15;
