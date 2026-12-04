@@ -24,7 +24,7 @@ function fileURL(blob) {
     return URL.createObjectURL(blob);
 }
 
-export function createStudio({ rig, renderer, resize, expiresAt, changeMode, findResident, territory }) {
+export function createStudio({ rig, renderer, resize, expiresAt, changeMode, findSoldier, territory }) {
     const element = id => document.getElementById(id);
     const opener = element("studio-toggle");
     const panel = element("studio");
@@ -229,7 +229,7 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode, fin
     function startScript(autoRecord) {
         if (!hasAccess() || playback || (autoRecord && recording)) return;
         let script;
-        try { script = compileScript(scriptInput.value, findResident); }
+        try { script = compileScript(scriptInput.value, findSoldier); }
         catch (error) {
             scriptStatus.textContent = error.message;
             return;

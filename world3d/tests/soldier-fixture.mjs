@@ -1,7 +1,7 @@
-import { createDefaultCharacter } from "../engine/character-generator.js";
-import { BASE_STATS } from "../engine/soldier-manager.js";
+import { createDefaultCharacter } from "../../engine/character-generator.js";
+import { BASE_STATS } from "../../engine/soldier-manager.js";
 
-export const testResidents = ["마루", "나래", "솔", "여울", "다온"].map((name, index) => {
+export const testSoldiers = ["마루", "나래", "솔", "여울", "다온"].map((name, index) => {
     const { weapon, shield, ...appearance } = createDefaultCharacter();
     return {
         soldierId: `DWS-${String(index + 1).padStart(6, "0")}`,

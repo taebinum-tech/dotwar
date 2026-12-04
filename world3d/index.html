@@ -20,27 +20,28 @@
     <p id="status" role="status">월드 로딩 중…</p>
     <p id="work"></p>
   </header>
-  <aside id="resident-panel" aria-label="주민 관찰" hidden>
-    <form id="lookup">
-      <label class="sr-only" for="query">주민 이름, 계정 또는 병사 ID</label>
-      <input id="query" type="search" placeholder="이름 · 계정 · 병사 ID" maxlength="90" required>
-      <button type="submit">찾기</button>
+  <div id="world-controls">
+    <form id="lookup" role="search" aria-labelledby="search-label">
+      <label id="search-label" for="query">내 인스타 ID 찾기</label>
+      <div class="lookup-row">
+        <input id="query" type="search" placeholder="@인스타그램 아이디" maxlength="31" autocomplete="off"
+          autocapitalize="none" spellcheck="false" enterkeyhint="search" required>
+        <button type="submit" disabled>찾기</button>
+      </div>
+      <p id="selection" role="status"></p>
     </form>
-    <p id="selection" role="status"></p>
-    <ul id="residents" aria-label="중심 마을 주민"></ul>
-  </aside>
-  <nav id="controls" aria-label="월드 탐색">
-    <button id="overview" type="button" disabled>전체 보기</button>
-    <select id="camera-mode" aria-label="카메라 모드" disabled>
-      <option value="free">자유 카메라</option>
-      <option value="follow">주민 추적</option>
-      <option value="first">1인칭</option>
-      <option value="third">3인칭</option>
-    </select>
-    <button id="residents-toggle" type="button" aria-controls="resident-panel" aria-expanded="false" hidden>주민</button>
-    <button id="studio-toggle" type="button" aria-expanded="false" aria-controls="studio" hidden>촬영 스튜디오</button>
-    <button id="open-forces" type="button" aria-haspopup="dialog" aria-controls="forces-dialog" disabled>병력 현황</button>
-  </nav>
+    <nav id="controls" aria-label="월드 탐색">
+      <button id="overview" type="button" disabled>전체 보기</button>
+      <select id="camera-mode" aria-label="카메라 모드" disabled>
+        <option value="free">자유 카메라</option>
+        <option value="follow">병사 추적</option>
+        <option value="first">1인칭</option>
+        <option value="third">3인칭</option>
+      </select>
+      <button id="studio-toggle" type="button" aria-expanded="false" aria-controls="studio" hidden>촬영 스튜디오</button>
+      <button id="open-forces" type="button" aria-haspopup="dialog" aria-controls="forces-dialog" disabled>병력 현황</button>
+    </nav>
+  </div>
   <dialog id="forces-dialog" aria-labelledby="forces-title">
     <header class="forces-header">
       <div>
@@ -59,7 +60,7 @@
           <div><dt>생존</dt><dd id="forces-alive">—</dd></div>
           <div><dt>전사</dt><dd id="forces-dead">—</dd></div>
         </dl>
-        <p id="forces-empty" hidden>공개 명부에 등록된 병사가 없어요. 화면의 테스트 주민은 집계에서 제외돼요.</p>
+        <p id="forces-empty" hidden>공개 명부에 등록된 병사가 없어요.</p>
       </section>
       <div class="forces-grid">
         <section class="forces-card" aria-labelledby="forces-search-label">
@@ -108,7 +109,7 @@
       <summary>촬영 지시</summary>
       <label class="sr-only" for="shot-script">한국어 촬영 지시</label>
       <textarea id="shot-script" rows="4" maxlength="1600" aria-describedby="shot-hint"
-        placeholder="마을 전체를 3초 보여줘. 마루를 5초간 따라가. 모닥불을 3초 비춰줘."></textarea>
+        placeholder="마을 전체를 3초 보여줘. 모닥불을 가까이에서 3초 비춰줘."></textarea>
       <p id="shot-hint">한 문장에 한 장면. 시간을 생략하면 3초씩 촬영해요.</p>
       <div class="studio-row">
         <button id="shot-example" type="button">예시 넣기</button>

@@ -150,7 +150,7 @@ function saveDatabase(data) {
 
 // Username normalization
 
-function normalizeUsername(username) {
+export function normalizeUsername(username) {
     const value = String(username)
         .trim()
         .replace(/^@/, "")

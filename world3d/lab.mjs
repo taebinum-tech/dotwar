@@ -3,11 +3,10 @@ import { studioAccess } from "./studio-access.mjs";
 import { createCameraRig } from "./camera.mjs";
 import { publicWorld } from "../world/data.mjs";
 import { createScene } from "./scene.mjs";
-import { ACTIVITIES } from "./simulation.mjs";
-import { founderTitle, settlementPlan } from "../world/growth.mjs";
+import { founderTitle } from "../world/growth.mjs";
 import { createTerritory } from "./territory.mjs";
 import { matchesSoldier, mountForcesPanel, normalizeSoldierQuery } from "./forces.mjs";
-import { testResidents } from "./test-residents.mjs";
+import { normalizeUsername } from "../engine/soldier-manager.js";
 
 const byId = id => document.getElementById(id);
 const stage = byId("stage");
@@ -17,77 +16,46 @@ function updateText(element, next) {
 }
 
 async function start() {
-    const { roster, living, plan: publicPlan, config, atlas, layout } = await publicWorld();
-    const isDemo = roster.length === 0;
-    const soldiers = isDemo ? testResidents : living;
-    const plan = isDemo ? settlementPlan(config, soldiers.length) : publicPlan;
-    const forces = mountForcesPanel({ roster, living, era: publicPlan.era });
+    const { roster, living, plan, config, atlas, layout } = await publicWorld();
+    const forces = mountForcesPanel({ roster, living, era: plan.era });
     const { renderer, scene, camera } = createScene(stage);
     const rig = createCameraRig(camera, renderer.domElement);
-    const territory = createTerritory({ atlas, layout, soldiers, scene, plan, capacity: config.capacityPerChunk });
+    const territory = createTerritory({ atlas, layout, soldiers: living, scene, plan, capacity: config.capacityPerChunk });
     const { home, ordered } = territory;
-    const list = byId("residents");
-    const entries = new Map();
-    for (const actor of home.actors.slice(0, 24)) {
-        const item = document.createElement("li");
-        const button = document.createElement("button");
-        button.type = "button";
-        item.append(button);
-        list.append(item);
-        entries.set(actor, button);
-    }
     const work = byId("work");
+    work.hidden = !home.actors.length;
     let lastHUD = -Infinity;
     let lastFrame = performance.now();
     let seconds = 0;
     let studio = null;
 
     const mode = byId("camera-mode");
-    const residentPanel = byId("resident-panel");
-    const residentToggle = byId("residents-toggle");
-    const mobile = matchMedia("(max-width: 720px), (max-width: 940px) and (max-height: 480px)");
     new ResizeObserver(([entry]) => {
         const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
         if (height) document.body.style.setProperty("--controls-height", height + "px");
-    }).observe(byId("controls"));
-    function showResidents(open) {
-        residentPanel.hidden = !open || !soldiers.length;
-        residentToggle.setAttribute("aria-expanded", String(!residentPanel.hidden));
-    }
-    residentToggle.hidden = !soldiers.length;
-    showResidents(!mobile.matches);
-    mobile.addEventListener("change", () => showResidents(!mobile.matches));
-    residentToggle.addEventListener("click", () => {
-        if (mobile.matches && residentPanel.hidden && !byId("studio").hidden) byId("studio-toggle").click();
-        showResidents(residentPanel.hidden);
-    });
-    byId("studio-toggle").addEventListener("click", () => {
-        if (mobile.matches && byId("studio").hidden) showResidents(false);
-    });
+    }).observe(byId("world-controls"));
     const selection = byId("selection");
     const lookup = byId("lookup");
     let selected = null;
     const label = soldier => soldier.name ?? "@" + soldier.username;
     function select(actor) {
-        entries.get(selected)?.removeAttribute("aria-current");
         selected = actor;
-        entries.get(actor)?.setAttribute("aria-current", "true");
+        mode.disabled = false;
         const { soldier } = actor;
         const title = soldier.rank === "commander" ? founderTitle(plan.era) + " · " : "";
-        selection.textContent = `${label(soldier)} · ${title}${soldier.soldierId}`;
+        selection.textContent = `@${normalizeUsername(soldier.username)} · ${title}${soldier.soldierId}`;
     }
     function changeMode(value) {
-        if (value !== "free" && !selected && home.actors.length) select(home.actors[0]);
         mode.value = value;
         rig.setMode(value, selected);
     }
-    function follow(actor, view = mode.value === "free" ? "follow" : mode.value) {
+    function trackSoldier(actor) {
         if (studio?.playing) studio.stopPlayback();
         select(actor);
-        changeMode(view);
+        changeMode("third");
+        renderer.domElement.focus({ preventScroll: true });
     }
-    for (const [actor, item] of entries) item.addEventListener("click", () => follow(actor));
-    function findResident(input) {
+    function findSoldier(input) {
         const query = normalizeSoldierQuery(input);
         if (!query) return { index: -1 };
         let index = -1;
@@ -98,21 +66,31 @@ async function start() {
         }
         return { index, label: index === -1 ? "" : label(ordered[index]) };
     }
+    const instagram = new Map(roster.filter(soldier => soldier.platform === "instagram")
+        .map(soldier => [normalizeUsername(soldier.username), soldier]));
+    function trackById(id) {
+        const index = ordered.findIndex(soldier => soldier.soldierId === id);
+        if (index !== -1) trackSoldier(territory.loadSoldier(index));
+    }
+    lookup.querySelector("button").disabled = false;
     lookup.addEventListener("submit", event => {
         event.preventDefault();
-        const { index, ambiguous } = findResident(byId("query").value);
-        if (index === -1) {
-            selection.textContent = ambiguous ? "계정이 여러 개입니다. 병사 ID로 검색하세요." : "일치하는 생존 주민이 없습니다.";
+        let username;
+        try { username = normalizeUsername(byId("query").value); }
+        catch {
+            selection.textContent = "인스타그램 아이디를 입력해 주세요.";
             return;
         }
-        follow(territory.loadSoldier(index));
+        const soldier = instagram.get(username);
+        if (!soldier) {
+            selection.textContent = "공개 명부에서 이 인스타그램 계정을 찾을 수 없어요.";
+        } else if (soldier.status !== "alive") {
+            selection.textContent = `@${username} · 전사`;
+        } else {
+            trackById(soldier.soldierId);
+        }
     });
-    forces.enableTracking(id => {
-        const { index } = findResident(id);
-        if (index === -1) return;
-        follow(territory.loadSoldier(index), "follow");
-        renderer.domElement.focus();
-    });
+    forces.enableTracking(trackById);
     function resize(portrait = studio?.portrait, recording = studio?.forcingPortrait) {
         const width = stage.clientWidth;
         const height = Math.max(1, stage.clientHeight);
@@ -132,7 +110,6 @@ async function start() {
         mode.value = "free";
         rig.overview();
     });
-    mode.disabled = !soldiers.length;
     mode.addEventListener("change", () => {
         const value = mode.value;
         if (studio?.playing) studio.stopPlayback();
@@ -142,13 +119,13 @@ async function start() {
         const expiresAt = await studioAccess();
         if (!expiresAt) return;
         if (studio) studio.authorize(expiresAt);
-        else studio = createStudio({ rig, renderer, resize, expiresAt, changeMode, findResident, territory });
+        else studio = createStudio({ rig, renderer, resize, expiresAt, changeMode, findSoldier, territory });
     }
     window.addEventListener("hashchange", authorizeStudio);
     authorizeStudio();
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
-    byId("status").textContent = `${count.format(soldiers.length)}명 · 영토 ${count.format(plan.chunkCount)}개${isDemo ? " · 테스트 주민" : ""}`;
+    byId("status").textContent = `생존 병사 ${count.format(living.length)}명 · 영토 ${count.format(plan.chunkCount)}개`;
     renderer.setAnimationLoop(now => {
         const elapsed = Math.max(0, (now - lastFrame) / 1000);
         lastFrame = now;
@@ -165,9 +142,6 @@ async function start() {
             lastHUD = seconds;
             const { materials, progress } = home.work;
             updateText(work, `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`);
-            for (const [actor, item] of entries) {
-                updateText(item, `${label(actor.soldier)} · ${ACTIVITIES[actor.activity]}`);
-            }
         }
         renderer.render(scene, camera);
     });
