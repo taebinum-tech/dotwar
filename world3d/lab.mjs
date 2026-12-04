@@ -7,6 +7,7 @@ import { createConstruction, createScene, drawTerrain } from "./scene.mjs";
 import { createActor, sampleActor } from "../world/life.mjs";
 import { createResident, poseResident } from "./residents.mjs";
 import { ACTIVITIES, createVillageRoutine, settlementWork } from "./simulation.mjs";
+import { drawVillage } from "./buildings.mjs";
 import { testResidents } from "./test-residents.mjs";
 
 const byId = id => document.getElementById(id);
@@ -18,6 +19,7 @@ async function start() {
     const { renderer, scene, camera } = createScene(stage);
     const chunk = new Group();
     drawTerrain(grid.chunkAt(0, 0), chunk);
+    drawVillage(grid.chunkAt(0, 0), chunk, plan.era.id);
     scene.add(chunk);
 
     const home = grid.chunkAt(0, 0);
