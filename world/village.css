@@ -211,6 +211,7 @@ h1 {
 .search input::placeholder { color: var(--obs-muted); font-size: 12px; }
 .search button { padding: 0 16px; }
 #search-feedback, #map-help { margin: 8px 0 0; color: var(--obs-muted); font-size: 12px; }
+#open-world3d { display: flex; align-items: center; width: max-content; min-height: 44px; color: var(--obs-gold); }
 #search-matches { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 0; list-style: none; }
 #search-matches button { white-space: normal; text-align: left; overflow-wrap: anywhere; padding: 6px 10px; }
 

@@ -2,6 +2,7 @@ const pathKey = "dotwar-camera-path-v1";
 const waypointLimit = 40;
 const segmentDuration = 2;
 const recordingLimit = 120_000;
+const videoFormats = ["video/mp4;codecs=avc1.420034", "video/mp4", "video/webm;codecs=vp8", "video/webm"];
 
 function validVector(point) {
     return Array.isArray(point) && point.length === 3 &&
@@ -165,7 +166,7 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
             setPortrait(true);
             resize(true, true);
             stream = canvas.captureStream(30);
-            const mimeType = ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find(type => MediaRecorder.isTypeSupported(type));
+            const mimeType = videoFormats.find(type => MediaRecorder.isTypeSupported(type));
             const recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), videoBitsPerSecond: 8_000_000 });
             const chunks = [];
             const finish = () => {
