@@ -59,8 +59,13 @@ export function drawVillage(chunk, group, era) {
             }
         } else if (object.id === "E06") {
             part(cylinder, 0, .065, 0, .69, .13, .69, 0x75685b);
-            part(cone, 0, .28, 0, .23, .44, .22, 0xe96b36);
-            part(cone, .025, .23, .045, .13, .36, .15, 0xffc457);
+            if (chunk.cx === 0 && chunk.cy === 0) {
+                part(box, 0, .135, 0, .47, .07, .10, 0x69472c, .58);
+                part(box, 0, .142, 0, .47, .07, .10, 0x69472c, -.65);
+            } else {
+                part(cone, 0, .28, 0, .23, .44, .22, 0xe96b36);
+                part(cone, .025, .23, .045, .13, .36, .15, 0xffc457);
+            }
         } else if (object.id === "E07") {
             part(box, -.30, .21, 0, .09, .42, .1, style.trim);
             part(box, .30, .21, 0, .09, .42, .1, style.trim);

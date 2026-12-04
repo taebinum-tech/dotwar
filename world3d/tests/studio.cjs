@@ -1,4 +1,4 @@
-const { open, ready, assert, world } = require("./browser.cjs");
+const { open, ready, pixels, assert, world } = require("./browser.cjs");
 const fs = require("node:fs/promises");
 const { tmpdir } = require("node:os");
 const { execFileSync } = require("node:child_process");
@@ -65,6 +65,50 @@ const { join } = require("node:path");
         await page.reload();
         await page.locator("#studio-toggle").click();
         assert.match(await page.locator("#waypoints").textContent(), /2개 지점/);
+
+        await page.locator("#shot-settings summary").click();
+        const script = page.locator("#shot-script");
+        const shotStatus = page.locator("#shot-status");
+        await script.fill("없는주민을 3초간 따라가");
+        await page.locator("#record-shots").click();
+        assert.match(await shotStatus.textContent(), /주민을 찾을 수 없습니다/);
+        assert.equal(await page.locator("#record").textContent(), "녹화");
+        await page.locator("#shot-example").click();
+        const example = await script.inputValue();
+        assert.match(example, /마루에게 천천히 다가가서/);
+        await page.locator("#preview-shots").click();
+        await page.getByText("1/3 · 마을 전체 · 3초", { exact: true }).waitFor();
+        const opening = await pixels(page);
+        await page.getByText("2/3 · 마루 추적 · 5초", { exact: true }).waitFor();
+        await page.waitForTimeout(600);
+        assert.notDeepEqual(await pixels(page), opening);
+        await page.getByText("3/3 · 모닥불 · 3초", { exact: true }).waitFor();
+        await page.getByText("촬영 지시 재생을 완료했습니다.", { exact: true }).waitFor();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator("#shot-settings summary").scrollIntoViewIfNeeded();
+        await script.fill("마을 전체를 2초 보여줘. DWS-000001을 2초 따라가. 모닥불을 2초 비춰줘.");
+        const timedScript = await script.inputValue();
+        await page.locator("#preview-shots").click();
+        await page.locator("#stop-shots").click();
+        assert.match(await shotStatus.textContent(), /중지했습니다/);
+        await page.locator("#record-shots").click();
+        assert.equal(await page.locator("#record").textContent(), "녹화 종료");
+        await page.locator("#recording").waitFor({ timeout: 20000 });
+        assert.equal(await page.locator("#record").textContent(), "녹화");
+        assert.match(await shotStatus.textContent(), /완료했습니다/);
+        const [scriptVideo] = await Promise.all([page.waitForEvent("download"), page.locator("#recording").click()]);
+        const scriptedTarget = join(temp, "script-" + scriptVideo.suggestedFilename());
+        await scriptVideo.saveAs(scriptedTarget);
+        const { streams: [scriptTrack] } = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-count_frames", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,nb_read_frames", "-of", "json", scriptedTarget]));
+        assert.deepEqual([scriptTrack.width, scriptTrack.height], [1080, 1920]);
+        assert.ok(Number(scriptTrack.nb_read_frames) > 2);
+        await page.reload();
+        await page.locator("#studio-toggle").click();
+        await page.locator("#shot-settings summary").click();
+        assert.equal(await page.locator("#shot-script").inputValue(), timedScript);
+        console.log("Shot script PASS: Korean multi-shot preview, validation, interruption, mobile auto recording and persistence.", scriptTrack);
         assert.deepEqual(errors.filter(error => !error.includes("ERR_ABORTED")), []);
         console.log("Phase 4.7 PASS: signed access, forged/anonymous denial, speed, clean UI, path persistence/import/export, and", track);
     } finally {

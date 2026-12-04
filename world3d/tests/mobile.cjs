@@ -37,6 +37,14 @@ const { open, ready, pixels, assert } = require("./browser.cjs");
             assert.match(await page.locator("#selection").textContent(), /솔/);
             await page.locator("#residents-toggle").tap();
         }
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.locator("#open-forces").tap();
+        const dialog = page.locator("#forces-dialog");
+        const modal = await dialog.boundingBox();
+        assert.ok(modal.x >= 0 && modal.y >= 0 && modal.x + modal.width <= 320 && modal.y + modal.height <= 568);
+        assert.equal(await dialog.evaluate(element => element.scrollWidth), await dialog.evaluate(element => element.clientWidth));
+        await page.getByRole("button", { name: "병력 현황 닫기" }).tap();
+        assert.equal(await dialog.isVisible(), false);
         assert.deepEqual(errors, []);
         console.log("Phase 4.8 PASS: narrow phone, portrait, landscape and native Chromium touch gestures");
     } finally { await browser.close(); }

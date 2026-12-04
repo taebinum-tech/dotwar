@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 h1 { margin: 10px 0 5px; font-size: 28px; line-height: 1.15; }
 #status { margin: 0; color: #47685f; font-size: 13px; }
 #controls { bottom: 24px; padding: 6px; display: flex; align-items: center; gap: 5px; }
-button, select, #controls a {
+button, select {
   min-height: 42px;
   padding: 8px 12px;
   border: 1px solid transparent;
@@ -38,9 +38,8 @@ button, select, #controls a {
 }
 button, select { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
-button:hover:not(:disabled), select:hover, #controls a:hover { background: #dce9df; }
+button:hover:not(:disabled), select:hover { background: #dce9df; }
 button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid #bf714a; outline-offset: 2px; }
-#controls a { display: grid; place-items: center; text-decoration: none; }
 
 #residents {
   position: fixed;
@@ -86,6 +85,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
   font: inherit;
   font-size: 13px;
 }
+#lookup button { flex: 0 0 auto; white-space: nowrap; }
 #selection { margin: 6px 3px; font-size: 12px; color: #47685f; }
 #residents { position: static; gap: 3px; max-height: 230px; overflow: auto; }
 #residents li { padding: 0; border: 0; }
@@ -99,12 +99,30 @@ body.portrait #stage { width: min(100vw, 56.25dvh); height: auto; aspect-ratio: 
   right: 24px;
   bottom: 24px;
   width: min(360px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
   box-shadow: 0 8px 24px #133b3320;
 }
+#shot-settings { margin-top: 10px; border-block: 1px solid var(--line); padding-block: 4px; }
+#shot-settings summary { min-height: 36px; padding: 8px 3px; cursor: pointer; font-size: 14px; font-weight: 650; }
+#shot-script {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fffdf6;
+  padding: 8px;
+  color: inherit;
+  font: inherit;
+}
+#shot-hint { color: #47685f; }
+#shot-status:empty { display: none; }
 #studio h2 { margin: 0 0 8px; font-size: 18px; }
 #studio p { margin: 6px 0; font-size: 12px; }
 .studio-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -139,7 +157,7 @@ body.clean :is(#hud, #controls, #resident-panel, #studio) { display: none !impor
     justify-content: center;
     gap: 2px;
   }
-  #controls > *, #studio button, #studio select, #studio label, #residents button, #lookup > * {
+  #controls > *, #studio button, #studio select, #studio label, #shot-settings summary, #residents button, #lookup > * {
     min-height: 44px;
   }
   #controls > * { flex: 0 1 auto; padding-inline: 7px; }

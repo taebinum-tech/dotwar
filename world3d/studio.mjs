@@ -1,4 +1,7 @@
+import { compileScript, exampleScript } from "./shot-script.mjs";
+
 const pathKey = "dotwar-camera-path-v1";
+const scriptKey = "dotwar-shot-script-v1";
 const waypointLimit = 40;
 const segmentDuration = 2;
 const recordingLimit = 120_000;
@@ -21,7 +24,7 @@ function fileURL(blob) {
     return URL.createObjectURL(blob);
 }
 
-export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
+export function createStudio({ rig, renderer, resize, expiresAt, changeMode, findResident, territory }) {
     const element = id => document.getElementById(id);
     const opener = element("studio-toggle");
     const panel = element("studio");
@@ -32,15 +35,20 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
     const restore = element("restore-ui");
     const download = element("recording");
     const speed = element("speed");
+    const scriptInput = element("shot-script");
+    const scriptStatus = element("shot-status");
+    const scriptPreview = element("preview-shots");
+    const scriptRecord = element("record-shots");
     const canvas = renderer.domElement;
     const recordSupported = typeof canvas.captureStream === "function" && typeof MediaRecorder !== "undefined";
     let waypoints = [];
     let recording = null;
     let playback = null;
-    let clock = 0;
     let authorized = true;
     let videoURL = null;
     try { waypoints = readPath(localStorage.getItem(pathKey) ?? '{"version":1,"waypoints":[]}'); } catch { /* Invalid or unavailable storage. */ }
+
+    try { scriptInput.value = (localStorage.getItem(scriptKey) ?? "").slice(0, scriptInput.maxLength); } catch { /* Storage can be unavailable. */ }
 
     function hasAccess() {
         return authorized && Date.now() < expiresAt;
@@ -56,7 +64,10 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
         edit.textContent = `카메라 경로 · ${waypoints.length}개 지점`;
         element("add-point").disabled = waypoints.length >= waypointLimit || Boolean(playback);
         element("play-path").disabled = waypoints.length < 2 || Boolean(playback);
-        element("stop-path").disabled = !playback;
+        element("stop-path").disabled = playback?.type !== "path";
+        element("stop-shots").disabled = playback?.type !== "script";
+        scriptPreview.disabled = Boolean(playback);
+        scriptRecord.disabled = !recordSupported || Boolean(playback || recording);
         element("save-path").disabled = waypoints.length === 0;
         element("clear-path").disabled = waypoints.length === 0 || Boolean(playback);
         element("load-path").disabled = Boolean(playback);
@@ -77,8 +88,14 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
         if (on) restore.focus();
     }
 
-    function stopPlayback() {
+    function stopPlayback(completed = false) {
+        const active = playback;
+        if (!active) return;
         playback = null;
+        if (active.type === "script") {
+            scriptStatus.textContent = completed ? "촬영 지시 재생을 완료했습니다." : "촬영 지시 재생을 중지했습니다.";
+            if (active.autoRecord) stopRecording();
+        }
         changeMode("free");
         syncPath();
     }
@@ -124,10 +141,10 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
         if (!hasAccess() || playback || waypoints.length < 2) return;
         changeMode("free");
         rig.orbit.enabled = false;
-        playback = { start: clock };
+        playback = { type: "path", start: null };
         syncPath();
     });
-    element("stop-path").addEventListener("click", stopPlayback);
+    element("stop-path").addEventListener("click", () => stopPlayback());
     element("save-path").addEventListener("click", () => {
         if (!hasAccess() || !waypoints.length) return;
         const url = fileURL(new Blob([writePath()], { type: "application/json" }));
@@ -155,12 +172,8 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
 
     stopButton.disabled = !recordSupported;
     if (!recordSupported) message.textContent = "이 브라우저에서는 화면 녹화를 지원하지 않습니다.";
-    stopButton.addEventListener("click", () => {
-        if (!hasAccess() || !recordSupported) return;
-        if (recording) {
-            stopRecording();
-            return;
-        }
+    function startRecording() {
+        if (!hasAccess() || !recordSupported || recording) return false;
         let stream;
         try {
             setPortrait(true);
@@ -176,6 +189,7 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
                 resize(portrait.checked);
                 portrait.disabled = false;
                 stopButton.textContent = "녹화";
+                syncPath();
             };
             recorder.addEventListener("dataavailable", event => { if (event.data.size) chunks.push(event.data); });
             recorder.addEventListener("stop", () => {
@@ -194,13 +208,73 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
             recording = { recorder, timeout: setTimeout(stopRecording, recordingLimit) };
             portrait.disabled = true;
             stopButton.textContent = "녹화 종료";
+            download.hidden = true;
             message.textContent = "9:16 · 1080×1920 · 녹화 중";
+            syncPath();
+            return true;
         } catch {
             stream?.getTracks().forEach(track => track.stop());
             resize(portrait.checked);
             message.textContent = "녹화를 시작할 수 없습니다.";
+            return false;
         }
+    }
+
+    stopButton.addEventListener("click", () => {
+        if (playback?.autoRecord) stopPlayback();
+        else if (recording) stopRecording();
+        else startRecording();
     });
+
+    function startScript(autoRecord) {
+        if (!hasAccess() || playback || (autoRecord && recording)) return;
+        let script;
+        try { script = compileScript(scriptInput.value, findResident); }
+        catch (error) {
+            scriptStatus.textContent = error.message;
+            return;
+        }
+        if (autoRecord && !startRecording()) return;
+        try { localStorage.setItem(scriptKey, scriptInput.value); } catch { /* The script can still play. */ }
+        changeMode("free");
+        rig.orbit.enabled = false;
+        playback = { type: "script", start: null, chapter: -1, ...script, autoRecord };
+        syncPath();
+    }
+
+    element("shot-example").addEventListener("click", () => {
+        if (!hasAccess()) return;
+        scriptInput.value = exampleScript;
+        scriptInput.focus();
+    });
+    scriptPreview.addEventListener("click", () => startScript(false));
+    scriptRecord.addEventListener("click", () => startScript(true));
+    element("stop-shots").addEventListener("click", () => stopPlayback());
+
+    function playScript(active, time, seconds) {
+        if (time >= active.duration) {
+            stopPlayback(true);
+            return;
+        }
+        let chapter = 0;
+        let start = 0;
+        while (time >= start + active.shots[chapter].seconds) {
+            start += active.shots[chapter].seconds;
+            chapter++;
+        }
+        const shot = active.shots[chapter];
+        if (chapter !== active.chapter) {
+            active.chapter = chapter;
+            active.from = chapter === 0 ? null : rig.snapshot();
+            active.actor = shot.type === "follow" ? territory.loadSoldier(shot.index) : null;
+            scriptStatus.textContent = `${chapter + 1}/${active.shots.length} · ${shot.label} · ${shot.seconds}초`;
+        }
+        if (active.actor) territory.sample(active.actor, seconds);
+        const end = rig.shotPose(shot, active.actor, territory.locate);
+        const transition = Math.min(shot.seconds * .55, shot.slow ? 2.5 : .9);
+        const progress = Math.min(1, (time - start) / transition);
+        rig.interpolate(active.from ?? end, end, progress * progress * (3 - 2 * progress));
+    }
 
     syncPath();
     return {
@@ -213,15 +287,21 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode }) {
         get forcingPortrait() { return Boolean(recording); },
         get portrait() { return portrait.checked; },
         get playing() { return Boolean(playback); },
+        get cameraActor() { return playback?.actor; },
         stopPlayback,
-        update(now) {
-            clock = now;
+        update(now, seconds) {
             if (!hasAccess()) {
                 if (authorized) revoke();
                 return false;
             }
             if (!playback) return false;
-            const time = Math.max(0, (now - playback.start) / 1000 / segmentDuration);
+            playback.start ??= now;
+            const elapsed = Math.max(0, (now - playback.start) / 1000);
+            if (playback.type === "script") {
+                playScript(playback, elapsed, seconds);
+                return true;
+            }
+            const time = elapsed / segmentDuration;
             const index = Math.floor(time);
             if (index >= waypoints.length - 1) {
                 const last = waypoints.at(-1);

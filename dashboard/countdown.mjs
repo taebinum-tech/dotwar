@@ -14,13 +14,18 @@ export function nextWarTime(now = Date.now()) {
     return target.getTime() - KST_OFFSET;
 }
 
-export function updateCountdown() {
-    const diff = nextWarTime() - Date.now();
+export function remainingWarTime(now = Date.now()) {
+    const diff = nextWarTime(now) - now;
     const d = Math.floor(diff / (1000 * 60 * 60 * 24));
     const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
     const m = Math.floor((diff / 1000 / 60) % 60);
     const s = Math.floor((diff / 1000) % 60);
 
+    return { d, h, m, s };
+}
+
+export function updateCountdown() {
+    const { d, h, m, s } = remainingWarTime();
     const pad = (n) => String(n).padStart(2, "0");
     document.getElementById("countdown").innerText = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
