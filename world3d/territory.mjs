@@ -2,6 +2,7 @@ import { Box3, Frustum, Group, Matrix4, Vector3 } from "three";
 import { CHUNK_SIZE, createGrid, tileKey, TILE_SIZE } from "../world/grid.mjs";
 import { orderSoldiers, settlementChunks } from "../world/growth.mjs";
 import { createActor, sampleActor } from "../world/life.mjs";
+import { createCampfire, createForestBackdrop } from "./atmosphere.mjs";
 import { drawVillage } from "./buildings.mjs";
 import { createResidentBatch, sampleHeading } from "./residents.mjs";
 import { createConstruction, drawTerrain } from "./scene.mjs";
@@ -66,6 +67,9 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
 
     const home = load({ cx: 0, cy: 0, index: 0 });
     const homeChunk = grid.chunkAt(0, 0);
+    const campfire = createCampfire(home.group, homeChunk.objects.find(object => object.id === "E06"));
+    const forest = createForestBackdrop(scene);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const locations = {
         "모닥불": ["E06", "camp"],
         "창고": ["BD04", "supply"],
@@ -122,7 +126,16 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         return heading;
     }
 
-    function draw(camera, target, seconds, tracked, hiddenActor, selectedActor) {
+    function bordersTerritory(x, z) {
+        for (let dz = -1; dz <= 1; dz++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                if (coordinates.has(tileKey(x + dx, z + dz))) return true;
+            }
+        }
+        return false;
+    }
+
+    function draw(camera, target, seconds, tracked, hiddenActor, selectedActor, ambientTime) {
         indexTerritory();
         camera.updateMatrixWorld();
         frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -130,20 +143,24 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         const cx = Math.floor(target.x / CHUNK_SIZE);
         const cy = Math.floor(target.z / CHUNK_SIZE);
         const candidates = [];
+        const forestCandidates = [];
         for (let y = cy - span; y <= cy + span; y++) {
             for (let x = cx - span; x <= cx + span; x++) {
                 const key = tileKey(x, y);
                 const coordinate = coordinates.get(key);
-                if (!coordinate) continue;
+                if (!coordinate && (coordinateOrder.length < plan.chunkCount || !bordersTerritory(x, y))) continue;
                 bounds.min.set(x * CHUNK_SIZE, -1, y * CHUNK_SIZE);
                 bounds.max.set((x + 1) * CHUNK_SIZE, 5, (y + 1) * CHUNK_SIZE);
                 if (frustum.intersectsBox(bounds)) {
                     center.set((x + .5) * CHUNK_SIZE, 0, (y + .5) * CHUNK_SIZE);
-                    candidates.push({ key, coordinate, distance: center.distanceToSquared(target) });
+                    const distance = center.distanceToSquared(target);
+                    if (coordinate) candidates.push({ key, coordinate, distance });
+                    else forestCandidates.push({ key, x, z: y, distance });
                 }
             }
         }
         candidates.sort((a, b) => a.distance - b.distance);
+        forestCandidates.sort((a, b) => a.distance - b.distance);
 
         for (const village of villages.values()) village.group.visible = false;
         let loadingBudget = loadPerFrame;
@@ -160,6 +177,8 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
             for (const actor of home.actors) if (actor !== tracked) sample(actor, seconds);
         }
         work(home, seconds);
+        campfire(ambientTime, reducedMotion.matches);
+        forest.draw(forestCandidates, reducedMotion.matches ? 0 : ambientTime);
         if (villages.size <= cacheLimit) return;
         for (const [key, village] of villages) {
             if (village === home || village.group.visible || village.actors.includes(tracked) || village.actors.includes(selectedActor)) continue;

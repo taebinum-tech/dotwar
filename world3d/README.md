@@ -30,6 +30,7 @@ node world3d/tools/studio-grant.mjs link ../dotwar-studio-keys/private.pem http:
 npm install --prefix /tmp/dotwar-browser playwright-core@1.58.2
 export NODE_PATH=/tmp/dotwar-browser/node_modules
 node world3d/tests/mobile.cjs
+node world3d/tests/atmosphere.cjs
 node world3d/tests/studio.cjs
 node world3d/tests/territory.cjs
 ```

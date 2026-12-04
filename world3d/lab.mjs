@@ -152,7 +152,7 @@ async function start() {
             rig.update(Math.min(.1, elapsed), eyeHeading);
         }
         territory.draw(camera, rig.orbit.target, seconds, studio?.cameraActor ?? tracked,
-            rig.mode === "first" ? tracked : null, tracked);
+            rig.mode === "first" ? tracked : null, tracked, now / 1000);
         if (seconds - lastHUD >= .25) {
             lastHUD = seconds;
             const { materials, progress } = home.work;
