@@ -1,1 +1,26 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DOT WAR 3D Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#17251f;color:#fff;font:14px system-ui}canvas{display:block;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;pointer-events:none}#controls{position:fixed;bottom:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;padding:10px;border:1px solid #81988a;border-radius:8px;background:#223e32;color:white}#status{white-space:pre-wrap}body.clean #hud,body.clean #controls{display:none}#exit{display:none;position:fixed;right:8px;top:8px}body.clean #exit{display:block}body.portrait #stage{width:min(100vw,56.25vh);height:100vh;margin:auto}#stage{width:100vw;height:100dvh}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><main id="stage"></main><header id="hud"><strong>DOT WAR / 3D LAB</strong><p id="status">월드 로딩 중…</p></header><nav id="controls"><button id="overview">전체</button><button id="follow">주민 추적</button><button id="pov">1인칭</button><select id="speed" aria-label="시간 배속"><option value="0">정지</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="portrait">9:16</button><button id="clean">UI 숨김</button><button id="record">녹화</button><a href="../" style="color:white;align-self:center">기존 월드</a></nav><button id="exit">UI 표시</button><script type="module" src="./lab.mjs"></script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d7e9e2">
+  <title>DOT WAR · 3D 월드</title>
+  <link rel="stylesheet" href="./lab.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}
+  </script>
+</head>
+<body>
+  <main id="stage" aria-label="3D 문명 월드"></main>
+  <header id="hud">
+    <div class="brand"><span aria-hidden="true"></span> DOT WAR<span class="brand-sub">3D WORLD</span></div>
+    <h1 id="era">문명 월드</h1>
+    <p id="status" role="status">월드 로딩 중…</p>
+  </header>
+  <nav id="controls" aria-label="관찰 카메라">
+    <button id="overview" type="button" disabled>전체 보기</button>
+    <a href="../">기존 월드 ↗</a>
+  </nav>
+  <script type="module" src="./lab.mjs"></script>
+</body>
+</html>
