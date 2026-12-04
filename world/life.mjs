@@ -18,18 +18,20 @@ function zonePoint(chunk, name) {
     return { x: (x + 0.5) * TILE_SIZE, y: (y + 0.5) * TILE_SIZE };
 }
 
-export function createRoutine(grid, chunk) {
+export function createRoutine(grid, chunk, stops = ROUTINE.map((place, index) => ({
+    place, activity: place, seconds: DWELL_SECONDS[index]
+}))) {
     const steps = [];
     let duration = 0;
     function add(from, to, activity, seconds) {
         steps.push({ from, to, activity, start: duration, seconds });
         duration += seconds;
     }
-    for (let i = 0; i < ROUTINE.length; i++) {
-        const place = ROUTINE[i];
-        const next = ROUTINE[(i + 1) % ROUTINE.length];
+    for (let i = 0; i < stops.length; i++) {
+        const { place, activity, seconds } = stops[i];
+        const next = stops[(i + 1) % stops.length].place;
         let from = zonePoint(chunk, place);
-        add(from, from, place, DWELL_SECONDS[i]);
+        add(from, from, activity, seconds);
         const path = findPath(grid, chunk.zones[place], chunk.zones[next]);
         if (!path.length) throw new Error(`생활 구역 경로 없음: ${place} → ${next}`);
         for (const tile of path) {
@@ -65,4 +67,6 @@ export function sampleActor(actor, seconds) {
     actor.moving = step.activity === "walk";
     actor.activity = step.activity;
     actor.walkTime = elapsed;
+    actor.directionX = step.directionX ?? step.to.x - step.from.x;
+    actor.directionY = step.directionY ?? step.to.y - step.from.y;
 }

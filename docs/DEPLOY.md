@@ -23,3 +23,13 @@
 4. 복구가 필요하면 해당 릴리스 변경을 되돌리는 커밋을 게시 브랜치에 반영한 뒤 Pages 배포와 기존 화면 복귀를 확인합니다.
 
 [GitHub Docs — Publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Phase 4.10 3D 릴리스
+
+GitHub Pages에서 `main`의 `/ (root)`를 게시하므로 병합하면 실제 사이트가 배포됩니다. 운영 3D 주소는 `https://taebinum-tech.github.io/dotwar/world3d/`입니다.
+
+1. `phase-4-3d`의 검수 커밋을 `/dotwar/` 하위 경로에 올립니다. 기존 2D 월드와 대시보드, 병사 관리자, 캐릭터 연구소를 열고 3D 월드로도 접속합니다.
+2. iPhone Safari와 Android Chrome의 실제 기기에서 각각 3D 로딩, 한 손가락 회전, 두 손가락 확대, 카메라 추적을 확인합니다. 일반 탭과 관리자 링크를 연 탭을 구분해서 스튜디오 표시를 확인합니다. 최소 5초 동안 9:16으로 녹화하고 카메라 롤이나 파일 앱에서 실제 재생과 내보내기를 확인합니다.
+3. 운영 키는 스테이징 키와 분리합니다. 관리자가 사이트 폴더 밖에 비공개 키를 보관하고, 생성한 공개 JWK `world3d/studio-key.json`만 승인된 릴리스에 포함합니다. Git에서 이 파일은 기본적으로 무시되므로 운영 공개 키가 준비된 경우에만 명시적으로 스테이징합니다. 링크 발급과 운영 키 교체 절차는 [3D 관리자 안내](../world3d/README.md)에 있습니다.
+4. 배포 직전 `main` 커밋을 기록하고, 승인된 개발 브랜치를 병합 커밋으로 반영합니다. Pages 빌드가 성공하면 `/dotwar/`의 기존 월드와 `/dotwar/world3d/`를 확인합니다. 운영 호스트용 관리자 링크로 촬영 모드가 열리는지도 확인합니다.
+5. 롤백은 릴리스 병합 커밋을 `git revert -m 1 <병합-커밋>`으로 되돌리는 커밋을 사용합니다. Pages 빌드가 완료되면 기존 2D 월드와 대시보드가 복구됐는지 확인합니다.
