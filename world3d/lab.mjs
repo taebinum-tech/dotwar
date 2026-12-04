@@ -60,6 +60,27 @@ async function start() {
     let studio = null;
 
     const mode = byId("camera-mode");
+    const residentPanel = byId("resident-panel");
+    const residentToggle = byId("residents-toggle");
+    const mobile = matchMedia("(max-width: 720px), (max-width: 940px) and (max-height: 480px)");
+    new ResizeObserver(([entry]) => {
+        const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.offsetHeight;
+        if (height) document.body.style.setProperty("--controls-height", height + "px");
+    }).observe(byId("controls"));
+    function showResidents(open) {
+        residentPanel.hidden = !open || !residents.length;
+        residentToggle.setAttribute("aria-expanded", String(!residentPanel.hidden));
+    }
+    residentToggle.hidden = !residents.length;
+    showResidents(!mobile.matches);
+    mobile.addEventListener("change", () => showResidents(!mobile.matches));
+    residentToggle.addEventListener("click", () => {
+        if (mobile.matches && residentPanel.hidden && !byId("studio").hidden) byId("studio-toggle").click();
+        showResidents(residentPanel.hidden);
+    });
+    byId("studio-toggle").addEventListener("click", () => {
+        if (mobile.matches && byId("studio").hidden) showResidents(false);
+    });
     const selection = byId("selection");
     const lookup = byId("lookup");
     let selected = null;
@@ -120,7 +141,6 @@ async function start() {
         rig.overview();
     });
     mode.disabled = !residents.length;
-    byId("resident-panel").hidden = !residents.length;
     mode.addEventListener("change", () => {
         const value = mode.value;
         if (studio?.playing) studio.stopPlayback();

@@ -73,15 +73,15 @@ export function createScene(stage) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.23;
+    renderer.toneMappingExposure = 1.08;
     renderer.domElement.setAttribute("aria-label", "드래그로 회전하고 휠이나 핀치로 확대하는 3D 월드");
     stage.append(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xd7e9e2);
-    scene.fog = new THREE.FogExp2(0xd7e9e2, .019);
-    scene.add(new THREE.HemisphereLight(0xfff3da, 0x749a91, 2.15));
-    const sun = new THREE.DirectionalLight(0xffe5c1, 2.5);
+    scene.fog = new THREE.FogExp2(0xd7e9e2, .0075);
+    scene.add(new THREE.HemisphereLight(0xfff3da, 0x749a91, 1.95));
+    const sun = new THREE.DirectionalLight(0xffe5c1, 2.2);
     sun.position.set(-7, 15, 11);
     scene.add(sun);
 

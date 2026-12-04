@@ -28,7 +28,7 @@ export function createCameraRig(camera, canvas) {
 
     function overview() {
         setMode("free");
-        const scale = Math.max(.86, Math.min(1.65, .74 / camera.aspect));
+        const scale = Math.max(.86, Math.min(2.65, 1.02 / camera.aspect));
         orbit.enableDamping = false;
         orbit.update();
         orbit.target.set(8, 0, 8);
