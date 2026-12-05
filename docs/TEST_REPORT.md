@@ -1,4 +1,4 @@
-# DOT WAR SIMULATION Phase 3.1–3.8 검수 결과
+# OFOA · 1F1A Phase 3.1–3.8 검수 결과
 
 검수일 2026-12-02 KST. 운영 GitHub 저장소와 운영 홈페이지에 배포하지 않았습니다.
 

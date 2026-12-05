@@ -150,7 +150,7 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode, fin
         const url = fileURL(new Blob([writePath()], { type: "application/json" }));
         const link = document.createElement("a");
         link.href = url;
-        link.download = "dotwar-camera.json";
+        link.download = "ofoa-camera.json";
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 30_000);
     });
@@ -199,7 +199,7 @@ export function createStudio({ rig, renderer, resize, expiresAt, changeMode, fin
                 if (videoURL) URL.revokeObjectURL(videoURL);
                 videoURL = fileURL(new Blob(chunks, { type }));
                 download.href = videoURL;
-                download.download = `dotwar-reel-${Date.now()}.${type.includes("mp4") ? "mp4" : "webm"}`;
+                download.download = `ofoa-reel-${Date.now()}.${type.includes("mp4") ? "mp4" : "webm"}`;
                 download.hidden = false;
                 message.textContent = "녹화가 완료됐습니다.";
             });

@@ -1,4 +1,4 @@
-# DOT WAR SIMULATION 월드 규격
+# OFOA · 1F1A 월드 규격
 
 ## 3.1 월드 좌표와 표현
 

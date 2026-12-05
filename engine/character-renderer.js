@@ -1,5 +1,5 @@
 
-// Dot War Simulation
+// OFOA · 1F1A
 // Character Rendering Engine v1.0
 
 export const SPRITE_SIZE = 64;
@@ -143,7 +143,7 @@ export async function preloadSprites(ids) {
 
 export function downloadCharacter(
     canvas,
-    filename = "DWS_character.png"
+    filename = "OFOA_character.png"
 ) {
     const link = document.createElement("a");
 

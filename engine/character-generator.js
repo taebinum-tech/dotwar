@@ -1,5 +1,5 @@
 
-// Dot War Simulation
+// OFOA · 1F1A
 // Character Generation Engine v1.0
 
 export const PARTS = {

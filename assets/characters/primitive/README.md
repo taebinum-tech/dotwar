@@ -1,4 +1,4 @@
-DWS Primitive Character Assets
+OFOA Primitive Character Assets
 Sprite size: 64x64
 
 Format: PNG

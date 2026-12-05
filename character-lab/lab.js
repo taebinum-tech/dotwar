@@ -1,5 +1,5 @@
 
-// Dot War Simulation
+// OFOA · 1F1A
 // Character Lab Controller v1.0
 
 import {
@@ -541,7 +541,7 @@ $("inspectButton").addEventListener(
         }
 
         output.textContent = [
-            "DWS ASSET INSPECTION",
+            "OFOA ASSET INSPECTION",
             "----------------------------",
             `전체 파츠: ${ids.length}`,
             `정상: ${passed}`,

@@ -1,5 +1,5 @@
 
-// Dot War Simulation
+// OFOA · 1F1A
 // Soldier Manager Controller v1.0
 
 import {
@@ -481,7 +481,7 @@ $("exportButton").addEventListener("click", () => {
 
         downloadJSON(
             exportDatabase(),
-            `DWS-soldiers-${date}.json`
+            `OFOA-soldiers-${date}.json`
         );
 
         showMessage("백업 파일 생성 완료");
@@ -547,7 +547,7 @@ $("resetDatabaseButton").addEventListener(
             // Backup before reset
             downloadJSON(
                 exportDatabase(),
-                `DWS-before-reset-${Date.now()}.json`
+                `OFOA-before-reset-${Date.now()}.json`
             );
 
             importDatabase({

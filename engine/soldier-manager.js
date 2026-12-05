@@ -1,5 +1,5 @@
 
-// Dot War Simulation
+// OFOA · 1F1A
 // Soldier Management Engine v1.0
 
 import {

@@ -1,4 +1,4 @@
-# DOT WAR 3D
+# OFOA · 1F1A
 
 정적 웹 서버에서 저장소 루트를 열면 `/world3d/`로 이동합니다. 3D 월드에는 WebGL 2가 필요합니다. Three.js r170 및 OrbitControls는 MIT 라이선스와 함께 로컬에 포함되어 있습니다.
 

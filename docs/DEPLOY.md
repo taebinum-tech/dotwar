@@ -1,4 +1,4 @@
-# GitHub Pages 배포 가이드
+# OFOA GitHub Pages 배포 가이드
 
 대상 저장소는 `taebinum-tech/dotwar`이며 공개 경로는 `https://taebinum-tech.github.io/dotwar/`입니다. 이 릴리스는 로컬에서 검수했습니다.
 

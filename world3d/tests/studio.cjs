@@ -45,6 +45,7 @@ const { join } = require("node:path");
         const [pathDownload] = await Promise.all([
             page.waitForEvent("download"), page.locator("#save-path").click()
         ]);
+        assert.equal(pathDownload.suggestedFilename(), "ofoa-camera.json");
         const json = await fs.readFile(await pathDownload.path(), "utf8");
         assert.equal(JSON.parse(json).waypoints.length, 2);
         await page.locator("#clear-path").click();
@@ -57,10 +58,11 @@ const { join } = require("node:path");
         assert.equal(await page.locator("#hud").isVisible(), true);
         await page.locator("#record").click();
         assert.deepEqual(await page.locator("canvas").evaluate(el => [el.width, el.height]), [1080, 1920]);
-        await page.waitForTimeout(2200);
+        await page.waitForTimeout(4200);
         await page.locator("#record").click();
         await page.locator("#recording").waitFor();
         const [video] = await Promise.all([page.waitForEvent("download"), page.locator("#recording").click()]);
+        assert.match(video.suggestedFilename(), /^ofoa-reel-/);
         const target = join(temp, video.suggestedFilename());
         await video.saveAs(target);
         const frames = execFileSync("ffprobe", ["-v", "error", "-count_frames", "-select_streams", "v:0",
