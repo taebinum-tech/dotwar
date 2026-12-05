@@ -62,8 +62,8 @@ export function createCameraRig(camera, canvas) {
             target.copy(position).addScaledVector(direction, 4);
             target.y -= .18;
         } else if (mode === "third") {
-            position.copy(target).addScaledVector(direction, -2.5);
-            position.y += 1.15;
+            position.copy(target).addScaledVector(direction, -4.75);
+            position.y += 2.4;
         } else {
             position.copy(target).add(followOffset);
         }
