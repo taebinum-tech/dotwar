@@ -1,5 +1,80 @@
 {
   "version": 1,
-  "nextId": 1,
-  "soldiers": []
+  "nextId": 3,
+  "soldiers": [
+    {
+      "soldierId": "DWS-000001",
+      "username": "cvonax",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H04",
+        "beard": "B02",
+        "top": "T01",
+        "bottom": "P01",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "commander",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-05T15:51:44.241Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-05T15:51:44.243Z",
+      "lastBattleAt": null
+    },
+    {
+      "soldierId": "DWS-000002",
+      "username": "si.wo.0",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H01",
+        "beard": "B02",
+        "top": "T02",
+        "bottom": "P05",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "commander",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-05T15:51:44.244Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-05T15:51:44.244Z",
+      "lastBattleAt": null
+    }
+  ]
 }
