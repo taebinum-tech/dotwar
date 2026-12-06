@@ -1,6 +1,12 @@
 {
   "version": 1,
   "jobs": {
+    "DWS-000009": "scout",
+    "DWS-000010": "scout",
+    "DWS-000011": "gather",
+    "DWS-000014": "guard",
+    "DWS-000015": "scout",
+    "DWS-000016": "scout",
     "DWS-000002": "scout"
   },
   "missions": []
