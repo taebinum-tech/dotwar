@@ -20,6 +20,14 @@
     <h1 id="era">문명 월드</h1>
     <p id="status" role="status">월드 로딩 중…</p>
     <p id="work"></p>
+    <div id="bronze-goal" hidden>
+      <div class="goal-row">
+        <label for="bronze-progress">청동기 개방</label>
+        <strong id="bronze-count"></strong>
+      </div>
+      <progress id="bronze-progress" aria-describedby="bronze-remaining"></progress>
+      <p id="bronze-remaining"></p>
+    </div>
   </header>
   <div id="world-controls">
     <form id="lookup" role="search" aria-labelledby="search-label">

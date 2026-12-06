@@ -174,6 +174,17 @@ async function start() {
     }, 60_000);
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
+    const bronze = config.eras.find(era => era.id === "bronze");
+    if (bronze) {
+        const population = Math.max(living.length, config.developedPopulation);
+        const remaining = Math.max(0, bronze.population - population);
+        const progress = byId("bronze-progress");
+        progress.max = bronze.population;
+        progress.value = Math.min(population, bronze.population);
+        byId("bronze-count").textContent = `${count.format(progress.value)} / ${count.format(bronze.population)}명`;
+        byId("bronze-remaining").textContent = remaining ? `${count.format(remaining)}명 남음` : "개방 완료";
+        byId("bronze-goal").hidden = false;
+    }
     function refreshResources(now) {
         updateText(work, `자원 ${count.format(villageResources(roster, now))} · 시간당 +${count.format(living.length)}`);
     }
