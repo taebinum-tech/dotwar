@@ -66,7 +66,7 @@ function poseResident(model, actor) {
     model.root.rotation.y = actor.heading ?? Math.PI / 4;
     model.root.position.y = actor.activity === "rest" || actor.activity === "camp" ? -.073 : 0;
     const stride = actor.moving ? Math.sin(actor.walkTime * 8.1) * .55 : 0;
-    const working = actor.activity === "gather" || actor.activity === "build";
+    const working = actor.activity === "gather";
     for (let i = 0; i < 2; i++) {
         const phase = i ? -1 : 1;
         model.feet[i].rotation.x = phase * stride;

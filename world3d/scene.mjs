@@ -95,23 +95,3 @@ export function createScene(stage) {
     const camera = new THREE.PerspectiveCamera(36, 1, .07, 150);
     return { renderer, scene, camera };
 }
-
-export function createConstruction(zone) {
-    const root = new THREE.Group();
-    root.position.set(zone.x + 1.18, 0, zone.y + .5);
-    batch(root, tileGeometry, [
-        { x: 0, y: .04, z: 0, sx: .96, sy: .08, sz: .82, color: 0x9a7957 }
-    ], groundMaterial);
-    const walls = new THREE.Group();
-    batch(walls, tileGeometry, [
-        { x: -.43, y: .32, z: 0, sx: .09, sy: .64, sz: .76, color: 0xa57648 },
-        { x: .43, y: .32, z: 0, sx: .09, sy: .64, sz: .76, color: 0xa57648 },
-        { x: 0, y: .32, z: -.34, sx: .82, sy: .64, sz: .09, color: 0x9a6740 }
-    ], groundMaterial);
-    const roof = new THREE.Group();
-    batch(roof, foliageGeometry, [
-        { x: 0, y: .74, z: 0, sx: .68, sy: .34, sz: .59, angle: Math.PI / 6, color: 0xbf9751 }
-    ], natureMaterial);
-    root.add(walls, roof);
-    return { root, walls, roof };
-}

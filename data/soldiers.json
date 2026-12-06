@@ -42,6 +42,10 @@
         "strength": 7,
         "agility": 7,
         "vitality": 7
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 62490613
       }
     },
     {
@@ -84,6 +88,10 @@
         "strength": 7,
         "agility": 7,
         "vitality": 7
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 62490610
       }
     },
     {
@@ -126,6 +134,10 @@
         "strength": 7,
         "agility": 7,
         "vitality": 7
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291063
       }
     },
     {
@@ -168,6 +180,10 @@
         "strength": 7,
         "agility": 7,
         "vitality": 7
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291061
       }
     },
     {
@@ -210,6 +226,10 @@
         "strength": 7,
         "agility": 7,
         "vitality": 7
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291061
       }
     },
     {
@@ -252,6 +272,10 @@
         "strength": 5,
         "agility": 5,
         "vitality": 5
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291061
       }
     },
     {
@@ -294,6 +318,10 @@
         "strength": 5,
         "agility": 5,
         "vitality": 5
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291060
       }
     },
     {
@@ -336,6 +364,10 @@
         "strength": 5,
         "agility": 5,
         "vitality": 5
+      },
+      "resourceLedger": {
+        "since": 1796548394854,
+        "accruedMs": 15291059
       }
     }
   ]

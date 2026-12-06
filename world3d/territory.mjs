@@ -5,8 +5,8 @@ import { createActor, sampleActor } from "../world/life.mjs";
 import { createCampfire, createForestBackdrop } from "./atmosphere.mjs";
 import { drawVillage } from "./buildings.mjs";
 import { createResidentBatch, sampleHeading } from "./residents.mjs";
-import { createConstruction, drawTerrain } from "./scene.mjs";
-import { assignActivityZones, createVillageRoutine, settlementWork } from "./simulation.mjs";
+import { drawTerrain } from "./scene.mjs";
+import { assignActivityZones, createVillageRoutine } from "./simulation.mjs";
 
 const visibleLimit = 24;
 const cacheLimit = 34;
@@ -51,7 +51,6 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         drawVillage(chunk, group, plan.era.id);
         const soldiersHere = ordered.slice(index * capacity, (index + 1) * capacity);
         let actors = [];
-        let construction = null;
         if (soldiersHere.length) {
             const activityZones = assignActivityZones(grid, chunk, soldiersHere.length);
             actors = soldiersHere.map((soldier, slot) => {
@@ -64,11 +63,9 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
                 actor.offsetY = Math.sin(angle) * radius;
                 return actor;
             });
-            construction = createConstruction(chunk.zones.training);
-            group.add(construction.root);
         }
         const drawResidents = createResidentBatch(group, actors);
-        const village = { group, actors, construction, drawResidents, lastWork: -Infinity, work: null };
+        const village = { group, actors, drawResidents };
         villages.set(key, village);
         scene.add(group);
         return village;
@@ -102,18 +99,6 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         const coordinate = coordinateOrder[wanted];
         const village = load(coordinate);
         return village.actors[index % capacity];
-    }
-
-    function work(village, seconds) {
-        if (seconds - village.lastWork < .25) return village.work;
-        village.lastWork = seconds;
-        village.work = settlementWork(village.actors, seconds);
-        if (village.construction) {
-            const { walls, roof } = village.construction;
-            walls.scale.y = Math.max(.02, village.work.progress);
-            roof.visible = village.work.progress === 1;
-        }
-        return village.work;
     }
 
     function sample(actor, seconds) {
@@ -178,14 +163,12 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
             const village = load(coordinate);
             village.group.visible = true;
             for (const actor of village.actors) if (actor !== tracked) sample(actor, seconds);
-            work(village, seconds);
             village.drawResidents(hiddenActor, away);
         }
 
         if (!home.group.visible) {
             for (const actor of home.actors) if (actor !== tracked) sample(actor, seconds);
         }
-        work(home, seconds);
         campfire(ambientTime, reducedMotion.matches);
         forest.draw(forestCandidates, reducedMotion.matches ? 0 : ambientTime);
         if (villages.size <= cacheLimit) return;

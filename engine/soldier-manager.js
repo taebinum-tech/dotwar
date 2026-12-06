@@ -8,6 +8,8 @@ import {
     validateCharacter
 } from "./character-generator.js";
 
+import { accrueUntil, validResourceLedger } from "./resources.mjs";
+
 const STORAGE_KEY = "dws-soldiers-v1";
 const COMMANDER_LIMIT = 5;
 
@@ -68,6 +70,10 @@ export function validateDatabase(data) {
             !validateCharacter(soldierToCharacter(soldier))
         ) {
             throw new Error("잘못된 병사 데이터가 있습니다.");
+        }
+
+        if (soldier.resourceLedger !== undefined && !validResourceLedger(soldier.resourceLedger)) {
+            throw new Error("잘못된 채집 기록입니다.");
         }
 
         for (const key of Object.keys(BASE_STATS)) {
@@ -225,6 +231,7 @@ export function registerFollower(
 
     soldier.updatedAt = new Date().toISOString();
 
+    soldier.resourceLedger = { accruedMs: 0, since: Date.parse(soldier.updatedAt) };
     soldier.lastBattleAt = null;
 
     database.soldiers.push(soldier);
@@ -301,13 +308,15 @@ export function markSoldierDead(soldierId) {
         throw new Error("이미 사망한 병사입니다.");
     }
 
+    const now = Date.now();
+    soldier.resourceLedger = accrueUntil(soldier, now);
     soldier.status = "dead";
 
     soldier.stats.hp = 0;
 
     soldier.stats.deaths++;
 
-    soldier.updatedAt = new Date().toISOString();
+    soldier.updatedAt = new Date(now).toISOString();
 
     saveDatabase(database);
 
@@ -331,11 +340,13 @@ export function reviveSoldier(soldierId) {
         throw new Error("이미 생존 중인 병사입니다.");
     }
 
+    const now = Date.now();
+    soldier.resourceLedger = accrueUntil(soldier, now);
     soldier.status = "alive";
 
     soldier.stats.hp = soldier.stats.maxHp;
 
-    soldier.updatedAt = new Date().toISOString();
+    soldier.updatedAt = new Date(now).toISOString();
 
     saveDatabase(database);
 

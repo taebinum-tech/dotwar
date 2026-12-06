@@ -7,6 +7,7 @@ import { createScene } from "./scene.mjs";
 import { founderTitle } from "../world/growth.mjs";
 import { createTerritory } from "./territory.mjs";
 import { matchesSoldier, mountForcesPanel, normalizeSoldierQuery } from "./forces.mjs";
+import { villageResources } from "../engine/resources.mjs";
 import { normalizeUsername } from "../engine/soldier-manager.js";
 
 const byId = id => document.getElementById(id);
@@ -29,10 +30,9 @@ async function start() {
     const { renderer, scene, camera } = createScene(stage);
     const rig = createCameraRig(camera, renderer.domElement);
     const territory = createTerritory({ atlas, layout, soldiers: living, scene, plan, capacity: config.capacityPerChunk });
-    const { home, ordered } = territory;
+    const { ordered } = territory;
     const work = byId("work");
-    work.hidden = !home.actors.length;
-    let lastHUD = -Infinity;
+    work.hidden = !roster.length;
     let lastFrame = performance.now();
     let seconds = 0;
     let studio = null;
@@ -174,6 +174,10 @@ async function start() {
     }, 60_000);
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
+    function refreshResources(now) {
+        updateText(work, `자원 ${count.format(villageResources(roster, now))} · 시간당 +${count.format(living.length)}`);
+    }
+    refreshResources(Date.now());
     byId("status").textContent = `생존 병사 ${count.format(living.length)}명 · 영토 ${count.format(plan.chunkCount)}개`;
     renderer.setAnimationLoop(now => {
         const elapsed = Math.max(0, (now - lastFrame) / 1000);
@@ -181,7 +185,9 @@ async function start() {
         seconds += elapsed * (studio?.speed ?? 1);
         if (now - lastMissions >= 1000) {
             lastMissions = now;
-            const next = activeMissions(schedule, Date.now());
+            const wallTime = Date.now();
+            const next = activeMissions(schedule, wallTime);
+            refreshResources(wallTime);
             if (next.size !== away.size || [...next].some(([id, mission]) => away.get(id) !== mission)) away = next;
             if (selected) {
                 mode.disabled = away.has(selected.id);
@@ -200,11 +206,6 @@ async function start() {
         }
         territory.draw(camera, rig.orbit.target, seconds, studio?.cameraActor ?? tracked,
             rig.mode === "first" ? tracked : null, tracked, now / 1000, away);
-        if (seconds - lastHUD >= .25) {
-            lastHUD = seconds;
-            const { materials, progress } = home.work;
-            updateText(work, `자원 ${materials} · 건설 ${Math.round(progress * 100)}%`);
-        }
         renderer.render(scene, camera);
     });
 }
