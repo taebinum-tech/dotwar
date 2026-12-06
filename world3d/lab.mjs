@@ -36,12 +36,23 @@ async function start() {
     }).observe(byId("world-controls"));
     const selection = byId("selection");
     const lookup = byId("lookup");
+    const card = byId("soldier-card");
+    function showSoldierCard(soldier) {
+        const founder = soldier.rank === "commander";
+        const base = founder ? 7 : 5;
+        byId("soldier-role").textContent = founder ? founderTitle(plan.era) : "직업 없음";
+        for (const attribute of ["strength", "agility", "vitality"]) {
+            byId("soldier-" + attribute).textContent = soldier.attributes?.[attribute] ?? base;
+        }
+        card.hidden = false;
+    }
     let selected = null;
     const label = soldier => soldier.name ?? "@" + soldier.username;
     function select(actor) {
         selected = actor;
         mode.disabled = false;
         const { soldier } = actor;
+        showSoldierCard(soldier);
         const title = soldier.rank === "commander" ? founderTitle(plan.era) + " · " : "";
         selection.textContent = `@${normalizeUsername(soldier.username)} · ${title}${soldier.soldierId}`;
     }
@@ -75,6 +86,7 @@ async function start() {
     lookup.querySelector("button").disabled = false;
     lookup.addEventListener("submit", event => {
         event.preventDefault();
+        card.hidden = true;
         let username;
         try { username = normalizeUsername(byId("query").value); }
         catch {
@@ -86,6 +98,7 @@ async function start() {
             selection.textContent = "공개 명부에서 이 인스타그램 계정을 찾을 수 없어요.";
         } else if (soldier.status !== "alive") {
             selection.textContent = `@${username} · 전사`;
+            showSoldierCard(soldier);
         } else {
             trackById(soldier.soldierId);
         }

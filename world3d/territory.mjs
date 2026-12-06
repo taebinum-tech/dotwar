@@ -53,8 +53,8 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         let actors = [];
         let construction = null;
         if (soldiersHere.length) {
-            const routine = createVillageRoutine(grid, chunk);
-            actors = soldiersHere.map(soldier => createActor(soldier, routine));
+            actors = soldiersHere.map(soldier => createActor(soldier,
+                createVillageRoutine(grid, chunk, soldier.soldierId)));
             construction = createConstruction(chunk.zones.training);
             group.add(construction.root);
         }

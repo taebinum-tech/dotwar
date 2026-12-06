@@ -17,9 +17,30 @@ const materialPerDelivery = 2;
 const materialPerShift = 2;
 const constructionGoal = 16;
 
-export function createVillageRoutine(grid, chunk) {
+export function createVillageRoutine(grid, chunk, soldierId) {
+    // A stable per-soldier seed preserves the route when a streamed chunk reloads.
+    let seed = Number(soldierId.slice(4)) >>> 0;
+    function random() {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+    }
+    const stops = [];
+    for (let round = 0; round < 3; round++) {
+        const shuffled = villageStops.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        if (stops.at(-1)?.place === shuffled[0].place) {
+            [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+        }
+        if (round === 2 && stops[0].place === shuffled.at(-1).place) {
+            [shuffled[3], shuffled[4]] = [shuffled[4], shuffled[3]];
+        }
+        stops.push(...shuffled.map(stop => ({ ...stop, seconds: stop.seconds * (.65 + random() * .7) })));
+    }
     const localGrid = { walkable: (x, y) => grid.chunkAt(x, y) === chunk && grid.walkable(x, y) };
-    const routine = createRoutine(localGrid, chunk, villageStops);
+    const routine = createRoutine(localGrid, chunk, stops);
     let incoming = routine.steps.at(-1);
     for (const step of routine.steps) {
         if (step.activity === "walk") incoming = step;
@@ -28,8 +49,8 @@ export function createVillageRoutine(grid, chunk) {
             step.directionY = incoming.to.y - incoming.from.y;
         }
     }
-    routine.deliveries = routine.steps.find(step => step.activity === "gather").start + villageStops[1].seconds;
-    routine.shifts = routine.steps.find(step => step.activity === "build").start + villageStops[2].seconds;
+    routine.deliveries = routine.steps.filter(step => step.activity === "gather").map(step => step.start + step.seconds);
+    routine.shifts = routine.steps.filter(step => step.activity === "build").map(step => step.start + step.seconds);
     return routine;
 }
 
@@ -42,8 +63,12 @@ export function settlementWork(actors, time) {
     let gathered = 0;
     let shifts = 0;
     for (const actor of actors) {
-        gathered += materialPerDelivery * eventsSinceStart(actor, actor.routine.deliveries, time);
-        shifts += materialPerShift * eventsSinceStart(actor, actor.routine.shifts, time);
+        for (const delivery of actor.routine.deliveries) {
+            gathered += materialPerDelivery * eventsSinceStart(actor, delivery, time);
+        }
+        for (const shift of actor.routine.shifts) {
+            shifts += materialPerShift * eventsSinceStart(actor, shift, time);
+        }
     }
     const built = Math.min(constructionGoal, shifts, gathered);
     return { materials: gathered - built, progress: built / constructionGoal };

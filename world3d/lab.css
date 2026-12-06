@@ -76,6 +76,13 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
 }
 #selection { margin: 6px 2px 0; color: #47685f; font-size: 12px; overflow-wrap: anywhere; }
 #selection:empty { display: none; }
+#soldier-card { margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+#soldier-card h2, #soldier-card p { margin: 0; font-size: 13px; }
+#soldier-card p { margin-top: 3px; color: var(--accent); }
+#soldier-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 7px 0 0; }
+#soldier-card dl div { padding: 4px; border-radius: 4px; background: #eaf0e3; text-align: center; }
+#soldier-card dt { font-size: 12px; }
+#soldier-card dd { margin: 0; font-weight: 700; }
 
 body.portrait { display: grid; place-items: center; min-height: 100dvh; background: #172d2a; }
 body.portrait #stage { width: min(100vw, 56.25dvh); height: auto; aspect-ratio: 9 / 16; margin: auto; }

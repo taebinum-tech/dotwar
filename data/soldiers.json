@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 3,
+  "nextId": 9,
   "soldiers": [
     {
       "soldierId": "DWS-000001",
@@ -37,7 +37,12 @@
         "battles": 0
       },
       "updatedAt": "2026-12-05T15:51:44.243Z",
-      "lastBattleAt": null
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 7,
+        "agility": 7,
+        "vitality": 7
+      }
     },
     {
       "soldierId": "DWS-000002",
@@ -74,7 +79,264 @@
         "battles": 0
       },
       "updatedAt": "2026-12-05T15:51:44.244Z",
-      "lastBattleAt": null
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 7,
+        "agility": 7,
+        "vitality": 7
+      }
+    },
+    {
+      "soldierId": "DWS-000003",
+      "username": "yzwqn",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H01",
+        "beard": "B01",
+        "top": "T04",
+        "bottom": "P05",
+        "accessory": "A02"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "commander",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.791Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.792Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 7,
+        "agility": 7,
+        "vitality": 7
+      }
+    },
+    {
+      "soldierId": "DWS-000004",
+      "username": "iyeongju5222",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H01",
+        "beard": "B01",
+        "top": "T03",
+        "bottom": "P01",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "commander",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.793Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.793Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 7,
+        "agility": 7,
+        "vitality": 7
+      }
+    },
+    {
+      "soldierId": "DWS-000005",
+      "username": "zi_nu.k1",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H04",
+        "beard": "B02",
+        "top": "T03",
+        "bottom": "P02",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "commander",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.793Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.793Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 7,
+        "agility": 7,
+        "vitality": 7
+      }
+    },
+    {
+      "soldierId": "DWS-000006",
+      "username": "hwang_min_seong12",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H04",
+        "beard": "B02",
+        "top": "T01",
+        "bottom": "P03",
+        "accessory": "A02"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.793Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.793Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000007",
+      "username": "aaron.mins",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H02",
+        "beard": "B02",
+        "top": "T04",
+        "bottom": "P03",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.794Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.794Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000008",
+      "username": "hy.xj_n",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H01",
+        "beard": "B01",
+        "top": "T04",
+        "bottom": "P01",
+        "accessory": "A02"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-06T04:58:23.795Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-06T04:58:23.795Z",
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
     }
   ]
 }
