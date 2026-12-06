@@ -10,8 +10,8 @@ export function validateSchedule(data, roster) {
         !Array.isArray(data.missions)) throw Error("일정 파일 형식이 올바르지 않습니다.");
     const soldiers = new Map(roster.map(soldier => [soldier.soldierId, soldier]));
     for (const [id, job] of Object.entries(data.jobs)) {
-        if (!soldiers.has(id) || soldiers.get(id).rank === "commander" || !has(jobs, job)) {
-            throw Error("직업 배정을 확인해 주세요. 불씨지기는 직업을 배정할 수 없습니다.");
+        if (!soldiers.has(id) || !has(jobs, job)) {
+            throw Error("직업 배정을 확인해 주세요.");
         }
     }
     const ids = new Set();

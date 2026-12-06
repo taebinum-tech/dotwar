@@ -42,7 +42,7 @@ async function start() {
     const jobMembers = byId("mission-job-members");
     let editing = null;
 
-    for (const soldier of living.filter(soldier => soldier.rank !== "commander")) {
+    for (const soldier of living) {
         jobSoldier.add(new Option(names.get(soldier.soldierId), soldier.soldierId));
     }
     jobValue.add(new Option("없음", ""));

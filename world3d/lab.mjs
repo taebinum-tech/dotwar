@@ -57,7 +57,11 @@ async function start() {
     function updateMissionCard() {
         if (!cardSoldier || card.hidden) return;
         const mission = away.get(cardSoldier.soldierId);
-        updateText(byId("soldier-job"), jobs[schedule.jobs[cardSoldier.soldierId]] ?? "없음");
+        const job = jobs[schedule.jobs[cardSoldier.soldierId]];
+        updateText(byId("soldier-job"), job ?? "없음");
+        if (cardSoldier.rank === "commander") {
+            updateText(byId("soldier-role"), "칭호 · " + founderTitle(plan.era) + (job ? " · " + job : ""));
+        }
         updateText(byId("soldier-mission"), cardSoldier.status !== "alive" ? "전사" : mission
             ? `${activities[mission.kind]} · ${mission.destination} · 귀환 ${returnTime.format(mission.end)} (한국시간)`
             : "마을에 있음");
@@ -69,7 +73,7 @@ async function start() {
         byId("soldier-name").textContent = soldier.name ?? "@" + normalizeUsername(soldier.username);
         const role = byId("soldier-role");
         role.hidden = !founder;
-        role.textContent = founder ? "칭호 · " + founderTitle(plan.era) : "";
+        role.textContent = "";
         for (const attribute of ["strength", "agility", "vitality"]) {
             byId("soldier-" + attribute).textContent = soldier.attributes?.[attribute] ?? base;
         }

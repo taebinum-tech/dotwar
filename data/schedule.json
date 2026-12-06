@@ -1,5 +1,7 @@
 {
   "version": 1,
-  "jobs": {},
+  "jobs": {
+    "DWS-000002": "scout"
+  },
   "missions": []
 }
