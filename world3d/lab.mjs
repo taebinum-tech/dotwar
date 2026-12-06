@@ -141,6 +141,11 @@ async function start() {
         }
     });
     forces.enableTracking(trackById);
+    if (location.hash === "#forces") byId("open-forces").click();
+    window.addEventListener("hashchange", event => {
+        if (new URL(event.newURL).hash === "#forces") byId("open-forces").click();
+        else if (new URL(event.oldURL).hash === "#forces") byId("forces-dialog").close();
+    });
     function resize(portrait = studio?.portrait, recording = studio?.forcingPortrait) {
         const width = stage.clientWidth;
         const height = Math.max(1, stage.clientHeight);

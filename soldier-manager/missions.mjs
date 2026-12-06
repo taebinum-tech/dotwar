@@ -1,6 +1,5 @@
 import { publicRoster } from "../world/data.mjs";
 import { activities, fetchSchedule, jobs, validateSchedule } from "../world/schedule.mjs";
-import { studioAccess } from "../world3d/studio-access.mjs";
 
 const byId = id => document.getElementById(id);
 const draftKey = "ofoa-mission-draft-v1";
@@ -11,9 +10,7 @@ const dateLabel = new Intl.DateTimeFormat("ko-KR", {
 const dateInput = time => new Date(time + kst).toISOString().slice(0, 16);
 const parseTime = text => Date.parse(text + "+09:00");
 
-async function start() {
-    const expiresAt = await studioAccess(new URL("../world3d/", location.href).href);
-    if (!expiresAt) return;
+export async function mountMissionManager(expiresAt) {
     const roster = await publicRoster();
     const published = await fetchSchedule(roster);
     const living = roster.filter(soldier => soldier.status === "alive");
@@ -185,13 +182,5 @@ async function start() {
     renderList();
     refreshJob();
     resetForm();
-    byId("mission-access").hidden = true;
     byId("mission-manager").hidden = false;
-    setTimeout(() => {
-        byId("mission-manager").hidden = true;
-        byId("mission-access-message").textContent = "관리자 인증이 만료되었습니다. 관리자 링크를 다시 열어 주세요.";
-        byId("mission-access").hidden = false;
-    }, Math.max(0, expiresAt - Date.now()));
 }
-
-start().catch(error => { byId("mission-access-message").textContent = error.message; });

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101a24">
+    <title>OFOA · 3D 월드 운영실</title>
+    <link rel="stylesheet" href="../../soldier-manager/style.css">
+    <link rel="stylesheet" href="./admin.css">
+    <script type="importmap">
+    {"imports":{"three":"../vendor/three.module.min.js"}}
+    </script>
+</head>
+<body>
+<header class="header">
+    <div>
+        <p class="eyebrow">OFOA / 1F1A</p>
+        <h1>3D 월드 운영실</h1>
+    </div>
+    <nav aria-label="사이트"><a href="../">3D 월드로 돌아가기</a></nav>
+</header>
+<main class="container">
+    <section id="admin-access" class="panel">
+        <h2>관리자 인증</h2>
+        <p id="admin-message" role="status">촬영 관리자 링크로 3D 월드에 접속한 뒤 같은 탭에서 운영실을 열어주세요.</p>
+    </section>
+    <div id="admin-tools" hidden>
+        <nav id="admin-nav" aria-label="운영 도구">
+            <a href="#roster">병사 명부</a>
+            <a href="#mission-manager">직업·원정 일정</a>
+            <a href="#appearance">3D 외형</a>
+        </nav>
+        <section id="roster" aria-label="병사 명부 관리">
+    <section class="stats" aria-label="명부 집계">
+        <div class="stat">
+            <span>전체 병사</span>
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>생존 병사</span>
+            <strong id="aliveCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>사망 병사</span>
+            <strong id="deadCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>개국공신</span>
+            <strong id="commanderCount">0</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+
+        <h2>신규 팔로워 소환</h2>
+
+        <p class="description">
+            팔로워 계정 하나당 병사 한 명을 생성합니다.
+            최초 5명은 개국공신으로 임명됩니다.
+        </p>
+
+        <form id="summonForm" class="summon-form">
+
+            <div class="field">
+                <label for="platform">SNS 플랫폼</label>
+
+                <select id="platform">
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="username">팔로워 계정명</label>
+
+                <input
+                    id="username"
+                    type="text"
+                    placeholder="@username"
+                    maxlength="31"
+                    autocomplete="off"
+                    required>
+            </div>
+
+            <button class="primary" type="submit">
+                병사 소환
+            </button>
+
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="section-header">
+            <h2>병사 명부</h2>
+            <span id="listCount">0명</span>
+        </div>
+
+        <div class="filters">
+
+            <input
+                id="searchInput"
+                type="search"
+                placeholder="계정명 또는 병사 ID 검색">
+
+            <select id="statusFilter">
+                <option value="all">전체 상태</option>
+                <option value="alive">생존</option>
+                <option value="dead">사망</option>
+            </select>
+
+            <select id="rankFilter">
+                <option value="all">전체 계급</option>
+                <option value="commander">개국공신</option>
+                <option value="soldier">일반 병사</option>
+            </select>
+
+            <select id="platformFilter">
+                <option value="all">전체 플랫폼</option>
+                <option value="instagram">Instagram</option>
+                <option value="tiktok">TikTok</option>
+            </select>
+
+        </div>
+
+        <div id="soldierList" class="soldier-list"></div>
+
+        <div class="pagination">
+            <button id="prevPage">이전</button>
+            <span id="pageInfo">1 / 1</span>
+            <button id="nextPage">다음</button>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>데이터 관리</h2>
+
+        <p class="description">
+            변경 사항은 이 브라우저의 초안에 저장됩니다. 운영에 적용하려면 GitHub에서 명부 파일을 갱신하세요.
+        </p>
+
+        <p id="roster-sync" role="status"></p>
+        <div class="actions">
+
+            <button id="exportButton">
+                데이터 백업
+            </button>
+
+            <button id="importButton">
+                데이터 복원
+            </button>
+
+            <button id="loadPublicRoster">운영 명부 불러오기</button>
+            <button id="copyRoster">명부 JSON 복사</button>
+            <a href="https://github.com/taebinum-tech/dotwar/edit/phase-4-3d/data/soldiers.json" target="_blank" rel="noopener">GitHub에서 공개 반영 ↗</a>
+
+        </div>
+
+        <input
+            type="file"
+            id="importFile"
+            accept=".json,application/json"
+            hidden>
+
+    </section>
+
+        </section>
+        <p class="panel" id="mission-load-error" role="status" hidden></p>
+    <section class="panel" id="mission-manager" hidden>
+        <h2>원정·직업 일정</h2>
+        <p class="description">시간은 한국 표준시 기준입니다. 공개 명부에 등록된 생존 병사를 편성할 수 있습니다.</p>
+        <form id="job-form" class="mission-fields">
+            <label>직업 배정 대상 <select id="job-soldier" required></select></label>
+            <label>직업 <select id="job-value"></select></label>
+            <button type="submit">직업 저장</button>
+        </form>
+        <form id="mission-form">
+            <div class="mission-fields">
+                <label>종류 <select id="mission-kind"></select></label>
+                <label>일정 또는 파티 이름 <input id="mission-name" maxlength="80" required></label>
+                <label>목적지 <input id="mission-destination" maxlength="80" required placeholder="안개 숲 가장자리"></label>
+                <label>출발 <input id="mission-start" type="datetime-local" required></label>
+                <label>귀환 <input id="mission-end" type="datetime-local" required></label>
+            </div>
+            <fieldset id="mission-party">
+                <legend>참가 병사</legend>
+                <button id="mission-job-members" type="button">해당 직업군 선택</button>
+                <div id="mission-members"></div>
+            </fieldset>
+            <div class="mission-actions">
+                <button class="primary" type="submit">일정 저장</button>
+                <button id="mission-cancel" type="button" hidden>편집 취소</button>
+            </div>
+        </form>
+        <p id="mission-message" role="status"></p>
+        <ul id="mission-list"></ul>
+        <div class="mission-actions">
+            <button id="copy-schedule" type="button">일정 JSON 복사</button>
+            <button id="download-schedule" type="button">일정 JSON 다운로드</button>
+            <a href="https://github.com/taebinum-tech/dotwar/edit/phase-4-3d/data/schedule.json" target="_blank" rel="noopener">GitHub에서 공개 반영</a>
+        </div>
+        <p class="description">공개하려면 GitHub 편집 화면에 복사한 JSON을 붙여넣고 커밋하세요.</p>
+    </section>
+
+    <section id="appearance" class="panel" hidden>
+        <h2>병사 외형</h2>
+        <p class="description">월드와 같은 3D 모델로 확인하고 명부 초안에 저장하세요.</p>
+        <div class="appearance-layout">
+            <div id="model-view" aria-label="병사 3D 미리보기"></div>
+            <form id="appearance-form">
+                <label>병사 <select id="appearance-soldier" required></select></label>
+                <div id="appearance-parts" class="mission-fields"></div>
+                <label>회전 <input id="model-angle" type="range" min="0" max="360" value="30" aria-label="병사 모델 회전"></label>
+                <div class="mission-actions">
+                    <button id="save-appearance" class="primary" type="submit">외형 저장</button>
+                    <button id="save-model-image" type="button">PNG 저장</button>
+                </div>
+                <p id="appearance-status" role="status"></p>
+            </form>
+        </div>
+    </section>
+    </div>
+</main>
+<script type="module" src="./admin.mjs"></script>
+</body>
+</html>

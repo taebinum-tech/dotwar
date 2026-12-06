@@ -353,6 +353,20 @@ export function reviveSoldier(soldierId) {
     return soldier;
 }
 
+export function updateSoldierAppearance(soldierId, changes) {
+    const database = readDatabase();
+    const soldier = database.soldiers.find(entry => entry.soldierId === soldierId);
+    if (!soldier) throw new Error("병사를 찾을 수 없습니다.");
+    for (const part of ["hair", "top", "bottom", "accessory"]) {
+        if (Object.hasOwn(changes, part)) soldier.appearance[part] = changes[part];
+    }
+    const now = Date.now();
+    soldier.resourceLedger ??= accrueUntil(soldier, now);
+    soldier.updatedAt = new Date(now).toISOString();
+    saveDatabase(database);
+    return soldier;
+}
+
 // Convert soldier data for rendering
 
 export function getSoldierCharacter(soldierId) {

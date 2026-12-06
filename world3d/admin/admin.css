@@ -1,0 +1,39 @@
+:root {
+    color-scheme: dark;
+    --background: #101a24;
+    --panel: #172635;
+    --panel-dark: #10202f;
+    --border: #3a5265;
+    --accent: #b4dcf0;
+    --text: #f1f6fa;
+    --muted: #b5c7d4;
+    --grass: #587b6a;
+}
+body { background: radial-gradient(ellipse at 65% 0, #243e51 0, var(--background) 62%); min-height: 100dvh; }
+.header { padding-block: 26px; }
+.header h1 { color: var(--text); letter-spacing: -.04em; margin-top: 5px; font-size: clamp(25px, 5vw, 38px); }
+.eyebrow { color: #f2bb91; font: 700 12px ui-monospace, monospace; letter-spacing: .16em; }
+#admin-nav { position: sticky; top: 0; z-index: 1; margin-bottom: 14px; padding: 8px; background: #101a24; border: 1px solid var(--border); border-radius: 9px; }
+#roster, #mission-manager, #appearance { scroll-margin-top: 80px; }
+.panel, .stat { border-radius: 10px; }
+.panel h2 { letter-spacing: -.02em; }
+button:hover:not(:disabled), nav a:hover { background: #29445b; }
+button.primary:hover { background: #d5edfb; }
+.actions a { color: var(--accent); }
+#roster-sync, #appearance-status { margin: 8px 0; color: var(--accent); }
+.soldier-card { background: #122334; }
+.soldier-stats > div { background: #203649; }
+.soldier-name { overflow-wrap: anywhere; }
+.appearance-layout { display: grid; grid-template-columns: minmax(240px, .9fr) minmax(0, 1.1fr); gap: 18px; }
+#model-view { min-height: 270px; background: radial-gradient(#355a69, #10202f 70%); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+#model-view canvas { display: block; width: 100%; height: 270px; }
+#appearance-form > label { display: grid; gap: 5px; margin-bottom: 12px; }
+#appearance-form input[type="range"] { width: 100%; }
+@media (max-width: 600px) {
+    .header, .container { padding-left: 14px; padding-right: 14px; }
+    .header { align-items: flex-start; gap: 8px; }
+    .header nav a, #admin-nav a { padding: 7px 8px; }
+    #admin-nav { gap: 5px; }
+    .appearance-layout { grid-template-columns: 1fr; }
+}
+#admin-nav [aria-current] { color: var(--text); background: #29445b; border-color: #83a8bf; }

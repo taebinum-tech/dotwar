@@ -14,10 +14,6 @@ import {
 } from "../engine/soldier-manager.js";
 
 import {
-    renderCharacter
-} from "../engine/character-renderer.js";
-
-import {
     getCharacterId
 } from "../engine/character-generator.js";
 
@@ -71,15 +67,6 @@ function createSoldierCard(soldier) {
         `soldier-card ${soldier.rank} ${soldier.status}`
     );
 
-    const stage = element("div", "sprite-stage");
-
-    const canvas = document.createElement("canvas");
-
-    canvas.width = 64;
-    canvas.height = 64;
-
-    stage.appendChild(canvas);
-
     const id = element(
         "p",
         "soldier-id",
@@ -99,7 +86,7 @@ function createSoldierCard(soldier) {
 
     const rank =
         soldier.rank === "commander"
-            ? "지휘관"
+            ? "개국공신"
             : "일반 병사";
 
     const meta = element(
@@ -146,10 +133,11 @@ function createSoldierCard(soldier) {
 
     const stats = element("div", "soldier-stats");
 
+    const base = soldier.rank === "commander" ? 7 : 5;
     const statItems = [
-        ["공격력", soldier.stats.attack],
-        ["방어력", soldier.stats.defense],
-        ["이동속도", soldier.stats.speed],
+        ["근력", soldier.attributes?.strength ?? base],
+        ["민첩", soldier.attributes?.agility ?? base],
+        ["체력", soldier.attributes?.vitality ?? base],
         ["경험치", soldier.stats.experience],
         ["전투", soldier.stats.battles],
         ["승리", soldier.stats.wins],
@@ -228,10 +216,13 @@ function createSoldierCard(soldier) {
         );
     });
 
-    actions.append(statusButton, jsonButton);
+    const preview = element("button", "", "3D 외형");
+    preview.addEventListener("click", () => window.dispatchEvent(new CustomEvent("ofoa:appearance", {
+        detail: soldier.soldierId
+    })));
+    actions.append(preview, statusButton, jsonButton);
 
     card.append(
-        stage,
         id,
         name,
         meta,
@@ -242,20 +233,6 @@ function createSoldierCard(soldier) {
         appearance,
         actions
     );
-
-    Promise.resolve()
-        .then(() => renderCharacter(canvas, character))
-        .catch(error => {
-            stage.replaceChildren(
-                element(
-                    "p",
-                    "error",
-                    "이미지 로딩 오류"
-                )
-            );
-
-            console.error(error);
-        });
 
     return card;
 }
@@ -530,45 +507,34 @@ $("importFile").addEventListener(
     }
 );
 
-// Reset database
+async function loadPublishedRoster() {
+    const response = await fetch(new URL("../data/soldiers.json", import.meta.url), { cache: "no-cache" });
+    if (!response.ok) throw new Error("운영 명부를 불러올 수 없습니다.");
+    importDatabase(await response.json());
+    currentPage = 0;
+    refresh();
+}
 
-$("resetDatabaseButton").addEventListener(
-    "click",
-    () => {
-
-        const answer = prompt(
-            "모든 병사 데이터가 삭제됩니다.\n"
-            + "초기화하려면 RESET을 입력하세요."
-        );
-
-        if (answer !== "RESET") return;
-
-        try {
-            // Backup before reset
-            downloadJSON(
-                exportDatabase(),
-                `OFOA-before-reset-${Date.now()}.json`
-            );
-
-            importDatabase({
-                version: 1,
-                nextId: 1,
-                soldiers: []
-            });
-
-            currentPage = 0;
-
-            refresh();
-
-            showMessage(
-                "전체 초기화 완료. 다음 병사 번호: DWS-000001"
-            );
-
-        } catch (error) {
-            showMessage(error.message, true);
-        }
+$("loadPublicRoster").addEventListener("click", async () => {
+    if (!confirm("운영 명부로 이 브라우저의 현재 초안을 교체할까요?")) return;
+    try {
+        await loadPublishedRoster();
+        $("roster-sync").textContent = "운영 명부를 불러왔습니다.";
+    } catch (error) {
+        $("roster-sync").textContent = error.message;
     }
-);
+});
+
+$("copyRoster").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(exportDatabase() + "\n");
+        $("roster-sync").textContent = "명부를 복사했습니다. GitHub 편집 화면에 붙여넣으세요.";
+    } catch {
+        $("roster-sync").textContent = "복사할 수 없습니다. 데이터 백업으로 JSON을 내려받으세요.";
+    }
+});
+
+export { refresh };
 
 // Sync between browser tabs
 
@@ -581,6 +547,9 @@ window.addEventListener("storage", event => {
     }
 });
 
-// Initialization
-
-refresh();
+if (localStorage.getItem("dws-soldiers-v1") === null) {
+    await loadPublishedRoster();
+} else {
+    $("roster-sync").textContent = "이 브라우저에 저장된 명부 초안을 열었습니다.";
+    refresh();
+}
