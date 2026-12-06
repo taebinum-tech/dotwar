@@ -28,6 +28,47 @@
 
 <main class="container">
 
+    <section class="panel" id="mission-access">
+        <h2>원정·직업 일정</h2>
+        <p id="mission-access-message">촬영 관리자 링크로 3D 월드에 먼저 인증하면 일정 편집기가 열립니다.</p>
+    </section>
+
+    <section class="panel" id="mission-manager" hidden>
+        <h2>원정·직업 일정</h2>
+        <p class="description">시간은 한국 표준시 기준입니다. 저장은 이 브라우저에 적용됩니다.</p>
+        <form id="job-form" class="mission-fields">
+            <label>직업 배정 대상 <select id="job-soldier" required></select></label>
+            <label>직업 <select id="job-value"></select></label>
+            <button type="submit">직업 저장</button>
+        </form>
+        <form id="mission-form">
+            <div class="mission-fields">
+                <label>종류 <select id="mission-kind"></select></label>
+                <label>일정 또는 파티 이름 <input id="mission-name" maxlength="80" required></label>
+                <label>목적지 <input id="mission-destination" maxlength="80" required placeholder="안개 숲 가장자리"></label>
+                <label>출발 <input id="mission-start" type="datetime-local" required></label>
+                <label>귀환 <input id="mission-end" type="datetime-local" required></label>
+            </div>
+            <fieldset id="mission-party">
+                <legend>참가 병사</legend>
+                <button id="mission-job-members" type="button">해당 직업군 선택</button>
+                <div id="mission-members"></div>
+            </fieldset>
+            <div class="mission-actions">
+                <button class="primary" type="submit">일정 저장</button>
+                <button id="mission-cancel" type="button" hidden>편집 취소</button>
+            </div>
+        </form>
+        <p id="mission-message" role="status"></p>
+        <ul id="mission-list"></ul>
+        <div class="mission-actions">
+            <button id="copy-schedule" type="button">일정 JSON 복사</button>
+            <button id="download-schedule" type="button">일정 JSON 다운로드</button>
+            <a href="https://github.com/taebinum-tech/dotwar/edit/phase-4-3d/data/schedule.json" target="_blank" rel="noopener">GitHub에서 공개 반영</a>
+        </div>
+        <p class="description">공개하려면 GitHub 편집 화면에 복사한 JSON을 붙여넣고 커밋하세요.</p>
+    </section>
+
     <section class="stats">
         <div class="stat">
             <span>전체 병사</span>
@@ -176,6 +217,7 @@
 </footer>
 
 <script type="module" src="./app.js"></script>
+<script type="module" src="./missions.mjs"></script>
 
 </body>
 </html>

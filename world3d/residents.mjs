@@ -92,29 +92,33 @@ export function createResidentBatch(group, actors) {
         mesh.frustumCulled = false;
         mesh.count = 0;
         group.add(mesh);
-        return [geometry, { mesh, included: undefined }];
+        return [geometry, { mesh }];
     }));
 
-    return function draw(hiddenActor) {
+    let previousHidden = Symbol();
+    let previousAway;
+    return function draw(hiddenActor, away) {
+        const colorsChanged = previousHidden !== hiddenActor || previousAway !== away;
         for (const batch of batches.values()) {
             if (batch) batch.mesh.count = 0;
         }
         for (const { actor, model, parts } of models) {
-            if (actor === hiddenActor) continue;
+            if (actor === hiddenActor || away?.has(actor.id)) continue;
             poseResident(model, actor);
             for (const part of parts) {
                 const batch = batches.get(part.geometry);
                 const { mesh } = batch;
                 mesh.setMatrixAt(mesh.count, part.matrixWorld);
-                if (batch.included !== hiddenActor) mesh.setColorAt(mesh.count, part.material.color);
+                if (colorsChanged) mesh.setColorAt(mesh.count, part.material.color);
                 mesh.count++;
             }
         }
         for (const batch of batches.values()) {
             if (!batch) continue;
             batch.mesh.instanceMatrix.needsUpdate = true;
-            if (batch.included !== hiddenActor && batch.mesh.instanceColor) batch.mesh.instanceColor.needsUpdate = true;
-            batch.included = hiddenActor;
+            if (colorsChanged && batch.mesh.instanceColor) batch.mesh.instanceColor.needsUpdate = true;
         }
+        previousHidden = hiddenActor;
+        previousAway = away;
     };
 }

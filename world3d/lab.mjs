@@ -2,6 +2,7 @@ import { createStudio } from "./studio.mjs";
 import { studioAccess } from "./studio-access.mjs";
 import { createCameraRig } from "./camera.mjs";
 import { publicWorld } from "../world/data.mjs";
+import { activities, activeMissions, fetchSchedule, jobs } from "../world/schedule.mjs";
 import { createScene } from "./scene.mjs";
 import { founderTitle } from "../world/growth.mjs";
 import { createTerritory } from "./territory.mjs";
@@ -17,6 +18,13 @@ function updateText(element, next) {
 
 async function start() {
     const { roster, living, plan, config, atlas, layout } = await publicWorld();
+    let schedule = await fetchSchedule(roster).catch(() => ({ jobs: {}, missions: [] }));
+    let away = activeMissions(schedule, Date.now());
+    let lastMissions = 0;
+    let cardSoldier = null;
+    const returnTime = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short"
+    });
     const forces = mountForcesPanel({ roster, living, era: plan.era });
     const { renderer, scene, camera } = createScene(stage);
     const rig = createCameraRig(camera, renderer.domElement);
@@ -46,7 +54,16 @@ async function start() {
     card.addEventListener("keydown", event => {
         if (event.key === "Escape") dismissCard();
     });
+    function updateMissionCard() {
+        if (!cardSoldier || card.hidden) return;
+        const mission = away.get(cardSoldier.soldierId);
+        updateText(byId("soldier-job"), jobs[schedule.jobs[cardSoldier.soldierId]] ?? "없음");
+        updateText(byId("soldier-mission"), cardSoldier.status !== "alive" ? "전사" : mission
+            ? `${activities[mission.kind]} · ${mission.destination} · 귀환 ${returnTime.format(mission.end)} (한국시간)`
+            : "마을에 있음");
+    }
     function showSoldierCard(soldier) {
+        cardSoldier = soldier;
         const founder = soldier.rank === "commander";
         const base = founder ? 7 : 5;
         byId("soldier-name").textContent = soldier.name ?? "@" + normalizeUsername(soldier.username);
@@ -57,13 +74,14 @@ async function start() {
             byId("soldier-" + attribute).textContent = soldier.attributes?.[attribute] ?? base;
         }
         card.hidden = false;
+        updateMissionCard();
         closeCard.focus({ preventScroll: true });
     }
     let selected = null;
     const label = soldier => soldier.name ?? "@" + soldier.username;
     function select(actor) {
         selected = actor;
-        mode.disabled = false;
+        mode.disabled = away.has(actor.id);
         const { soldier } = actor;
         showSoldierCard(soldier);
         const title = soldier.rank === "commander" ? founderTitle(plan.era) + " · " : "";
@@ -76,7 +94,10 @@ async function start() {
     function trackSoldier(actor) {
         if (studio?.playing) studio.stopPlayback();
         select(actor);
-        changeMode("third");
+        if (away.has(actor.id)) {
+            mode.value = "free";
+            rig.overview();
+        } else changeMode("third");
     }
     function findSoldier(input) {
         const query = normalizeSoldierQuery(input);
@@ -148,6 +169,9 @@ async function start() {
     }
     window.addEventListener("hashchange", authorizeStudio);
     authorizeStudio();
+    setInterval(async () => {
+        try { schedule = await fetchSchedule(roster); } catch { /* Retain the last valid schedule. */ }
+    }, 60_000);
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
     byId("status").textContent = `생존 병사 ${count.format(living.length)}명 · 영토 ${count.format(plan.chunkCount)}개`;
@@ -155,6 +179,19 @@ async function start() {
         const elapsed = Math.max(0, (now - lastFrame) / 1000);
         lastFrame = now;
         seconds += elapsed * (studio?.speed ?? 1);
+        if (now - lastMissions >= 1000) {
+            lastMissions = now;
+            const next = activeMissions(schedule, Date.now());
+            if (next.size !== away.size || [...next].some(([id, mission]) => away.get(id) !== mission)) away = next;
+            if (selected) {
+                mode.disabled = away.has(selected.id);
+                if (mode.disabled && rig.mode !== "free") {
+                    mode.value = "free";
+                    rig.overview();
+                }
+            }
+            updateMissionCard();
+        }
         const tracked = rig.resident;
         if (tracked) territory.sample(tracked, seconds);
         if (!studio?.update(now, seconds)) {
@@ -162,7 +199,7 @@ async function start() {
             rig.update(Math.min(.1, elapsed), eyeHeading);
         }
         territory.draw(camera, rig.orbit.target, seconds, studio?.cameraActor ?? tracked,
-            rig.mode === "first" ? tracked : null, tracked, now / 1000);
+            rig.mode === "first" ? tracked : null, tracked, now / 1000, away);
         if (seconds - lastHUD >= .25) {
             lastHUD = seconds;
             const { materials, progress } = home.work;

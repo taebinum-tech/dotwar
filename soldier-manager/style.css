@@ -435,3 +435,15 @@ footer {
         flex-direction: column;
     }
 }
+
+.mission-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; align-items: end; margin: 14px 0; }
+.mission-fields label { display: grid; gap: 4px; }
+#mission-party { border: 1px solid var(--border); margin: 0 0 12px; }
+#mission-members { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; margin-top: 10px; max-height: 250px; overflow: auto; }
+#mission-members label { overflow-wrap: anywhere; }
+.mission-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mission-actions a { color: var(--accent); }
+#mission-message { color: var(--accent); overflow-wrap: anywhere; margin: 8px 0; }
+#mission-list { list-style: none; padding: 0; }
+#mission-list li { border-top: 1px solid var(--border); padding: 10px 0; overflow-wrap: anywhere; }
+#mission-list li .mission-actions { margin-top: 7px; }

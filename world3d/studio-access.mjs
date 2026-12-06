@@ -8,7 +8,7 @@ function decode(value) {
     return Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/")), char => char.charCodeAt(0));
 }
 
-export async function studioAccess() {
+export async function studioAccess(audience = new URL("./", location.href).href) {
     let token = new URLSearchParams(location.hash.slice(1)).get("studio");
     if (token !== null) history.replaceState(history.state, "", location.pathname + location.search);
     try {
@@ -19,7 +19,6 @@ export async function studioAccess() {
         if (!payload || !signature || extra !== undefined) return null;
         const grant = JSON.parse(decoder.decode(decode(payload)));
         const now = Math.floor(Date.now() / 1000);
-        const audience = new URL("./", location.href).href;
         if (grant.role !== "studio" || grant.aud !== audience ||
             !Number.isSafeInteger(grant.iat) || !Number.isSafeInteger(grant.exp) ||
             grant.iat > now + 30 || grant.exp <= now || grant.exp - grant.iat > maxLifetime) return null;

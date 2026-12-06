@@ -99,6 +99,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
 .soldier-identity { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
 #soldier-card dt { color: #b6d8ef; font-size: 12px; }
 #soldier-card dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+#soldier-mission { margin: 8px 0 0; color: #b6d8ef; font-size: 13px; overflow-wrap: anywhere; }
 #soldier-role { margin: 8px 0 0; color: #ffda9a; font-size: 13px; }
 #soldier-card h3 { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid #72bade6b; font-size: 13px; }
 .soldier-attributes { grid-template-columns: repeat(3, 1fr); gap: 6px; }

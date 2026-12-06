@@ -144,7 +144,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         return false;
     }
 
-    function draw(camera, target, seconds, tracked, hiddenActor, selectedActor, ambientTime) {
+    function draw(camera, target, seconds, tracked, hiddenActor, selectedActor, ambientTime, away) {
         indexTerritory();
         camera.updateMatrixWorld();
         frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -179,7 +179,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
             village.group.visible = true;
             for (const actor of village.actors) if (actor !== tracked) sample(actor, seconds);
             work(village, seconds);
-            village.drawResidents(hiddenActor);
+            village.drawResidents(hiddenActor, away);
         }
 
         if (!home.group.visible) {
