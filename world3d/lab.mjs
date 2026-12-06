@@ -37,14 +37,27 @@ async function start() {
     const selection = byId("selection");
     const lookup = byId("lookup");
     const card = byId("soldier-card");
+    const closeCard = byId("close-soldier-card");
+    function dismissCard() {
+        card.hidden = true;
+        lookup.querySelector("button").focus({ preventScroll: true });
+    }
+    closeCard.addEventListener("click", dismissCard);
+    card.addEventListener("keydown", event => {
+        if (event.key === "Escape") dismissCard();
+    });
     function showSoldierCard(soldier) {
         const founder = soldier.rank === "commander";
         const base = founder ? 7 : 5;
-        byId("soldier-role").textContent = founder ? founderTitle(plan.era) : "직업 없음";
+        byId("soldier-name").textContent = soldier.name ?? "@" + normalizeUsername(soldier.username);
+        const role = byId("soldier-role");
+        role.hidden = !founder;
+        role.textContent = founder ? "칭호 · " + founderTitle(plan.era) : "";
         for (const attribute of ["strength", "agility", "vitality"]) {
             byId("soldier-" + attribute).textContent = soldier.attributes?.[attribute] ?? base;
         }
         card.hidden = false;
+        closeCard.focus({ preventScroll: true });
     }
     let selected = null;
     const label = soldier => soldier.name ?? "@" + soldier.username;
@@ -64,7 +77,6 @@ async function start() {
         if (studio?.playing) studio.stopPlayback();
         select(actor);
         changeMode("third");
-        renderer.domElement.focus({ preventScroll: true });
     }
     function findSoldier(input) {
         const query = normalizeSoldierQuery(input);

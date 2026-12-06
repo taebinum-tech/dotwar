@@ -76,13 +76,37 @@ button:focus-visible, select:focus-visible, a:focus-visible, canvas:focus-visibl
 }
 #selection { margin: 6px 2px 0; color: #47685f; font-size: 12px; overflow-wrap: anywhere; }
 #selection:empty { display: none; }
-#soldier-card { margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
-#soldier-card h2, #soldier-card p { margin: 0; font-size: 13px; }
-#soldier-card p { margin-top: 3px; color: var(--accent); }
-#soldier-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 7px 0 0; }
-#soldier-card dl div { padding: 4px; border-radius: 4px; background: #eaf0e3; text-align: center; }
-#soldier-card dt { font-size: 12px; }
-#soldier-card dd { margin: 0; font-weight: 700; }
+#soldier-card {
+  position: fixed;
+  z-index: 2;
+  right: 24px;
+  bottom: calc(36px + var(--controls-height, 120px));
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - 52px - var(--controls-height, 120px));
+  overflow: auto;
+  padding: 13px 15px 16px;
+  border: 1px solid #78bde4;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #123c5c, #0e233d 72%);
+  color: #eefaff;
+  box-shadow: 0 10px 30px #06172872, inset 0 0 18px #74c6ff18;
+}
+.soldier-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #72bade6b; }
+#soldier-card h2 { margin: 0; font-size: 18px; letter-spacing: .06em; }
+#close-soldier-card { min-width: 44px; min-height: 44px; font-size: 24px; line-height: 1; color: #c5ebff; }
+#close-soldier-card:hover { background: #94d5ff26; }
+#soldier-card dl { display: grid; margin: 10px 0 0; }
+.soldier-identity { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+#soldier-card dt { color: #b6d8ef; font-size: 12px; }
+#soldier-card dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+#soldier-role { margin: 8px 0 0; color: #ffda9a; font-size: 13px; }
+#soldier-card h3 { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid #72bade6b; font-size: 13px; }
+.soldier-attributes { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.soldier-attributes div { padding: 6px; border: 1px solid #72bade50; background: #7fcaff10; text-align: center; }
+#soldier-card .soldier-attributes dd { color: #dcf5ff; font: 750 23px ui-monospace, monospace; }
+@media (max-width: 720px), (max-height: 500px) {
+  #soldier-card { right: 12px; bottom: calc(24px + var(--controls-height, 120px) + env(safe-area-inset-bottom)); }
+}
 
 body.portrait { display: grid; place-items: center; min-height: 100dvh; background: #172d2a; }
 body.portrait #stage { width: min(100vw, 56.25dvh); height: auto; aspect-ratio: 9 / 16; margin: auto; }

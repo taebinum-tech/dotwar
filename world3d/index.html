@@ -30,16 +30,24 @@
         <button type="submit" disabled>찾기</button>
       </div>
       <p id="selection" role="status"></p>
-      <section id="soldier-card" aria-labelledby="soldier-card-title" hidden>
-        <h2 id="soldier-card-title">병사 카드</h2>
-        <p id="soldier-role"></p>
-        <dl>
-          <div><dt>근력</dt><dd id="soldier-strength"></dd></div>
-          <div><dt>민첩</dt><dd id="soldier-agility"></dd></div>
-          <div><dt>체력</dt><dd id="soldier-vitality"></dd></div>
-        </dl>
-      </section>
     </form>
+    <section id="soldier-card" role="dialog" aria-labelledby="soldier-card-title" hidden>
+      <header class="soldier-card-header">
+        <h2 id="soldier-card-title">병사 상태창</h2>
+        <button id="close-soldier-card" type="button" aria-label="병사 카드 닫기">×</button>
+      </header>
+      <dl class="soldier-identity">
+        <div><dt>이름</dt><dd id="soldier-name"></dd></div>
+        <div><dt>직업</dt><dd id="soldier-job">없음</dd></div>
+      </dl>
+      <p id="soldier-role" hidden></p>
+      <h3>능력치</h3>
+      <dl class="soldier-attributes">
+        <div><dt>근력</dt><dd id="soldier-strength"></dd></div>
+        <div><dt>민첩</dt><dd id="soldier-agility"></dd></div>
+        <div><dt>체력</dt><dd id="soldier-vitality"></dd></div>
+      </dl>
+    </section>
     <nav id="controls" aria-label="월드 탐색">
       <button id="overview" type="button" disabled>전체 보기</button>
       <select id="camera-mode" aria-label="카메라 모드" disabled>
