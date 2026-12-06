@@ -1,3 +1,4 @@
+import { DIRECTIONS, tileKey } from "../world/grid.mjs";
 import { ACTIVITIES as ORIGINAL_ACTIVITIES, createRoutine } from "../world/life.mjs";
 
 export const ACTIVITIES = {
@@ -17,7 +18,40 @@ const materialPerDelivery = 2;
 const materialPerShift = 2;
 const constructionGoal = 16;
 
-export function createVillageRoutine(grid, chunk, soldierId) {
+function activityTiles(grid, origin, count) {
+    const tiles = [origin];
+    const seen = new Set([tileKey(origin.x, origin.y)]);
+    for (let i = 0; i < tiles.length && tiles.length < count; i++) {
+        const { x, y } = tiles[i];
+        for (const [dx, dy] of DIRECTIONS) {
+            const next = { x: x + dx, y: y + dy };
+            const key = tileKey(next.x, next.y);
+            if (seen.has(key) || !grid.walkable(next.x, next.y)) continue;
+            seen.add(key);
+            tiles.push(next);
+        }
+    }
+    return tiles;
+}
+
+function chunkGrid(grid, chunk) {
+    return { walkable: (x, y) => grid.chunkAt(x, y) === chunk && grid.walkable(x, y) };
+}
+
+export function assignActivityZones(grid, chunk, count) {
+    const localGrid = chunkGrid(grid, chunk);
+    const candidates = villageStops.map(({ place }) => activityTiles(
+        localGrid, chunk.zones[place], count * villageStops.length
+    ));
+    const reserved = new Set();
+    return Array.from({ length: count }, () => Object.fromEntries(villageStops.map(({ place }, index) => {
+        const tile = candidates[index].find(({ x, y }) => !reserved.has(tileKey(x, y))) ?? chunk.zones[place];
+        reserved.add(tileKey(tile.x, tile.y));
+        return [place, tile];
+    })));
+}
+
+export function createVillageRoutine(grid, chunk, soldierId, zones) {
     // A stable per-soldier seed preserves the route when a streamed chunk reloads.
     let seed = Number(soldierId.slice(4)) >>> 0;
     function random() {
@@ -39,8 +73,11 @@ export function createVillageRoutine(grid, chunk, soldierId) {
         }
         stops.push(...shuffled.map(stop => ({ ...stop, seconds: stop.seconds * (.65 + random() * .7) })));
     }
-    const localGrid = { walkable: (x, y) => grid.chunkAt(x, y) === chunk && grid.walkable(x, y) };
-    const routine = createRoutine(localGrid, chunk, stops);
+    const heading = Math.floor(random() * DIRECTIONS.length);
+    const directions = [...DIRECTIONS.slice(heading), ...DIRECTIONS.slice(0, heading)];
+    const routine = createRoutine(chunkGrid(grid, chunk), { zones }, stops, {
+        walkSeconds: .69 + random() * .35, directions
+    });
     let incoming = routine.steps.at(-1);
     for (const step of routine.steps) {
         if (step.activity === "walk") incoming = step;

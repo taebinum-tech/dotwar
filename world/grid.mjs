@@ -83,7 +83,7 @@ export function createGrid(atlas, layout) {
     return { chunks, addChunk, chunkAt, walkable, ground };
 }
 
-export function findPath(grid, start, end) {
+export function findPath(grid, start, end, directions = DIRECTIONS) {
     if (!grid.walkable(start.x, start.y) || !grid.walkable(end.x, end.y)) return [];
     const target = tileKey(end.x, end.y);
     const first = { ...start, parent: null };
@@ -96,7 +96,7 @@ export function findPath(grid, start, end) {
             for (let node = here; node.parent; node = node.parent) path.push({ x: node.x, y: node.y });
             return path.reverse();
         }
-        for (const [dx, dy] of DIRECTIONS) {
+        for (const [dx, dy] of directions) {
             const x = here.x + dx;
             const y = here.y + dy;
             const key = tileKey(x, y);

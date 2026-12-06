@@ -6,7 +6,7 @@ import { createCampfire, createForestBackdrop } from "./atmosphere.mjs";
 import { drawVillage } from "./buildings.mjs";
 import { createResidentBatch, sampleHeading } from "./residents.mjs";
 import { createConstruction, drawTerrain } from "./scene.mjs";
-import { createVillageRoutine, settlementWork } from "./simulation.mjs";
+import { assignActivityZones, createVillageRoutine, settlementWork } from "./simulation.mjs";
 
 const visibleLimit = 24;
 const cacheLimit = 34;
@@ -53,8 +53,17 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         let actors = [];
         let construction = null;
         if (soldiersHere.length) {
-            actors = soldiersHere.map(soldier => createActor(soldier,
-                createVillageRoutine(grid, chunk, soldier.soldierId)));
+            const activityZones = assignActivityZones(grid, chunk, soldiersHere.length);
+            actors = soldiersHere.map((soldier, slot) => {
+                const actor = createActor(soldier,
+                    createVillageRoutine(grid, chunk, soldier.soldierId, activityZones[slot]));
+                const angle = slot * (2 * Math.PI / soldiersHere.length);
+                // Keep each travel lane inside its walkable tile.
+                const radius = soldiersHere.length > 1 ? .3 * TILE_SIZE : 0;
+                actor.offsetX = Math.cos(angle) * radius;
+                actor.offsetY = Math.sin(angle) * radius;
+                return actor;
+            });
             construction = createConstruction(chunk.zones.training);
             group.add(construction.root);
         }
