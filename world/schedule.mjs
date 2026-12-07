@@ -1,4 +1,4 @@
-export const jobs = Object.freeze({ guard: "수호병", scout: "정찰병", gather: "채집병" });
+export const jobs = Object.freeze({ guard: "수호병", scout: "정찰병", gather: "채집병", smith: "대장장이" });
 export const activities = Object.freeze({ expedition: "원정 중", scout: "정찰 중", gather: "채집 중", guard: "순찰 중" });
 
 const scheduleURL = new URL("../data/schedule.json", import.meta.url);

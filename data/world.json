@@ -1,7 +1,7 @@
 {
   "version": 1,
   "capacityPerChunk": 8,
-  "developedPopulation": 0,
+  "developedPopulation": 30,
   "eras": [
     { "id": "primitive", "name": "원시시대", "population": 0,
       "atlas": "../assets/world/primitive/atlas.json", "layout": "./primitive-layout.json" },

@@ -14,7 +14,8 @@
     "DWS-000019": "scout",
     "DWS-000020": "gather",
     "DWS-000021": "guard",
-    "DWS-000022": "scout"
+    "DWS-000022": "scout",
+    "DWS-000030": "scout"
   },
   "missions": []
 }

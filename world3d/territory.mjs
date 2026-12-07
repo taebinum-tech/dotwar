@@ -5,6 +5,7 @@ import { createActor, sampleActor } from "../world/life.mjs";
 import { createCampfire, createForestBackdrop } from "./atmosphere.mjs";
 import { createScoutField, scoutFieldKey } from "./scout-field.mjs";
 import { drawVillage } from "./buildings.mjs";
+import { bronzeReplaySeconds, createBronzeForge } from "./bronze-forge.mjs";
 import { createResidentBatch, sampleHeading } from "./residents.mjs";
 import { drawTerrain } from "./scene.mjs";
 import { assignActivityZones, createVillageRoutine } from "./simulation.mjs";
@@ -19,6 +20,11 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     const coordinates = new Map();
     const coordinateOrder = [];
     const ordered = orderSoldiers(soldiers);
+    const bronze = plan.era.id === "bronze";
+    let homeBuildings;
+    let primitiveBuildings;
+    let forge;
+    let replayStart = null;
     const frontier = settlementChunks(plan.chunkCount, new Set([scoutFieldKey]));
     const budgetPerFrame = 512;
 
@@ -49,7 +55,15 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         const group = new Group();
         group.visible = false;
         drawTerrain(chunk, group);
-        drawVillage(chunk, group, plan.era.id);
+        if (bronze && index === 0) {
+            const buildings = chunk.objects.filter(object => object.id.startsWith("BD"));
+            const workshop = buildings.find(object => object.id === "BD01");
+            drawVillage({ ...chunk, objects: chunk.objects.filter(object => !buildings.includes(object)) }, group, plan.era.id);
+            homeBuildings = new Group();
+            group.add(homeBuildings);
+            drawVillage({ ...chunk, objects: buildings.filter(object => object !== workshop) }, homeBuildings, plan.era.id);
+            if (workshop) forge = createBronzeForge(group, workshop);
+        } else drawVillage(chunk, group, plan.era.id);
         const soldiersHere = ordered.slice(index * capacity, (index + 1) * capacity);
         let actors = [];
         if (soldiersHere.length) {
@@ -78,6 +92,34 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     const forest = createForestBackdrop(scene);
     const animateScoutField = createScoutField(scene);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    function replayBronze(now) {
+        if (!forge || reducedMotion.matches) return false;
+        if (!primitiveBuildings) {
+            primitiveBuildings = new Group();
+            home.group.add(primitiveBuildings);
+            drawVillage({ ...homeChunk, objects: homeChunk.objects.filter(object => object.id.startsWith("BD")) },
+                primitiveBuildings, "primitive");
+        }
+        replayStart = now;
+        return true;
+    }
+
+    function drawBronze(now) {
+        if (!forge) return;
+        const time = replayStart === null || reducedMotion.matches ? Infinity : now - replayStart;
+        if (time >= bronzeReplaySeconds) replayStart = null;
+        if (!home.group.visible) return;
+        if (primitiveBuildings) {
+            const collapse = Math.min(1, Math.max(0, (time - .24) / 2.05));
+            primitiveBuildings.visible = collapse < 1;
+            primitiveBuildings.scale.y = 1 - .85 * collapse;
+            primitiveBuildings.position.y = -.22 * collapse;
+        }
+        const growth = Math.min(1, Math.max(0, (time - 2.35) / 1.64));
+        homeBuildings.visible = growth > 0;
+        homeBuildings.scale.y = Math.max(.02, growth);
+        forge.update(time, now, reducedMotion.matches);
+    }
     const locations = {
         "모닥불": ["E06", "camp"],
         "창고": ["BD04", "supply"],
@@ -174,6 +216,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
             for (const actor of home.actors) if (actor !== tracked) sample(actor, seconds);
         }
         campfire(ambientTime, reducedMotion.matches);
+        drawBronze(ambientTime);
         animateScoutField(ambientTime, reducedMotion.matches);
         forest.draw(forestCandidates, reducedMotion.matches ? 0 : ambientTime);
         if (villages.size <= cacheLimit) return;
@@ -187,5 +230,8 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         }
     }
 
-    return { home, ordered, loadSoldier, sample, eyeHeading, locate, draw };
+    return { home, ordered, loadSoldier, sample, eyeHeading, locate, draw, replayBronze,
+        get forgePoint() { return forge?.point; },
+        get replayingBronze() { return replayStart !== null; }
+    };
 }

@@ -1,4 +1,4 @@
-import { publicRoster } from "../world/data.mjs";
+import { publicSettlement } from "../world/data.mjs";
 import { activities, fetchSchedule, jobs, validateSchedule } from "../world/schedule.mjs";
 
 const byId = id => document.getElementById(id);
@@ -11,7 +11,9 @@ const dateInput = time => new Date(time + kst).toISOString().slice(0, 16);
 const parseTime = text => Date.parse(text + "+09:00");
 
 export async function mountMissionManager(expiresAt) {
-    const roster = await publicRoster();
+    const { roster, config, plan } = await publicSettlement();
+    const bronze = config.eras.find(era => era.id === "bronze");
+    const smithUnlocked = Boolean(bronze && plan.era.population >= bronze.population);
     const published = await fetchSchedule(roster);
     const living = roster.filter(soldier => soldier.status === "alive");
     const names = new Map(roster.map(soldier => [soldier.soldierId, "@" + soldier.username]));
@@ -43,12 +45,14 @@ export async function mountMissionManager(expiresAt) {
         jobSoldier.add(new Option(names.get(soldier.soldierId), soldier.soldierId));
     }
     jobValue.add(new Option("없음", ""));
-    for (const [id, name] of Object.entries(jobs)) jobValue.add(new Option(name, id));
+    for (const [id, name] of Object.entries(jobs)) jobValue.add(new Option(id === "smith" ? "대장장이 (전직)" : name, id));
     for (const [id, name] of Object.entries(activities)) {
         kind.add(new Option(id === "expedition" ? "파티 원정" : jobs[id] + " 활동", id));
     }
     function refreshJob() {
-        jobValue.value = data.jobs[jobSoldier.value] ?? "";
+        const currentJob = data.jobs[jobSoldier.value];
+        jobValue.querySelector('[value="smith"]').disabled = !smithUnlocked || !currentJob;
+        jobValue.value = currentJob ?? "";
     }
     jobSoldier.addEventListener("change", refreshJob);
     function save(next) {
@@ -62,11 +66,16 @@ export async function mountMissionManager(expiresAt) {
     byId("job-form").addEventListener("submit", event => {
         event.preventDefault();
         if (!jobSoldier.value) return;
+        if (jobValue.value === "smith" && (!smithUnlocked || !data.jobs[jobSoldier.value])) {
+            message.textContent = "청동기 시대에 기본 직업을 배정한 병사만 대장장이로 전직할 수 있습니다.";
+            return;
+        }
         const next = structuredClone(data);
         if (jobValue.value) next.jobs[jobSoldier.value] = jobValue.value;
         else delete next.jobs[jobSoldier.value];
         try {
             save(next);
+            refreshJob();
             showMembers();
         } catch (error) { message.textContent = error.message; }
     });
