@@ -22,7 +22,7 @@ export function settlementPlan(config, livingPopulation) {
     return { era, visualEra, chunkCount: Math.max(1, Math.ceil(population / config.capacityPerChunk)) };
 }
 
-export function* settlementChunks(chunkCount) {
+export function* settlementChunks(chunkCount, reserved = new Set()) {
     const queue = [[0, 0]];
     const queued = new Set([tileKey(0, 0)]);
     for (let i = 0; i < chunkCount; i++) {
@@ -32,7 +32,7 @@ export function* settlementChunks(chunkCount) {
             const x = cx + dx;
             const y = cy + dy;
             const key = tileKey(x, y);
-            if (queued.has(key)) continue;
+            if (queued.has(key) || reserved.has(key)) continue;
             queued.add(key);
             queue.push([x, y]);
         }

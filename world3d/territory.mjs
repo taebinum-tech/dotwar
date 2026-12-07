@@ -3,6 +3,7 @@ import { CHUNK_SIZE, createGrid, tileKey, TILE_SIZE } from "../world/grid.mjs";
 import { orderSoldiers, settlementChunks } from "../world/growth.mjs";
 import { createActor, sampleActor } from "../world/life.mjs";
 import { createCampfire, createForestBackdrop } from "./atmosphere.mjs";
+import { createScoutField, scoutFieldKey } from "./scout-field.mjs";
 import { drawVillage } from "./buildings.mjs";
 import { createResidentBatch, sampleHeading } from "./residents.mjs";
 import { drawTerrain } from "./scene.mjs";
@@ -18,7 +19,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     const coordinates = new Map();
     const coordinateOrder = [];
     const ordered = orderSoldiers(soldiers);
-    const frontier = settlementChunks(plan.chunkCount);
+    const frontier = settlementChunks(plan.chunkCount, new Set([scoutFieldKey]));
     const budgetPerFrame = 512;
 
     function indexTerritory() {
@@ -75,6 +76,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     const homeChunk = grid.chunkAt(0, 0);
     const campfire = createCampfire(home.group, homeChunk.objects.find(object => object.id === "E06"));
     const forest = createForestBackdrop(scene);
+    const animateScoutField = createScoutField(scene);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const locations = {
         "모닥불": ["E06", "camp"],
@@ -123,7 +125,8 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
     function bordersTerritory(x, z) {
         for (let dz = -1; dz <= 1; dz++) {
             for (let dx = -1; dx <= 1; dx++) {
-                if (coordinates.has(tileKey(x + dx, z + dz))) return true;
+                const key = tileKey(x + dx, z + dz);
+                if (key === scoutFieldKey || coordinates.has(key)) return true;
             }
         }
         return false;
@@ -141,6 +144,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
         for (let y = cy - span; y <= cy + span; y++) {
             for (let x = cx - span; x <= cx + span; x++) {
                 const key = tileKey(x, y);
+                if (key === scoutFieldKey) continue;
                 const coordinate = coordinates.get(key);
                 if (!coordinate && (coordinateOrder.length < plan.chunkCount || !bordersTerritory(x, y))) continue;
                 bounds.min.set(x * CHUNK_SIZE, -1, y * CHUNK_SIZE);
@@ -170,6 +174,7 @@ export function createTerritory({ atlas, layout, soldiers, scene, plan, capacity
             for (const actor of home.actors) if (actor !== tracked) sample(actor, seconds);
         }
         campfire(ambientTime, reducedMotion.matches);
+        animateScoutField(ambientTime, reducedMotion.matches);
         forest.draw(forestCandidates, reducedMotion.matches ? 0 : ambientTime);
         if (villages.size <= cacheLimit) return;
         for (const [key, village] of villages) {

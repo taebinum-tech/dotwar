@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 import { TILE_SIZE } from "../world/grid.mjs";
+import { scoutPose } from "./scout-field.mjs";
 
 export function createCameraRig(camera, canvas) {
     const orbit = new OrbitControls(camera, canvas);
@@ -35,15 +36,23 @@ export function createCameraRig(camera, canvas) {
         };
     }
 
-    function overview() {
+    function viewPose(pose) {
         setMode("free");
         orbit.enableDamping = false;
         orbit.update();
-        const pose = overviewPose();
         orbit.target.fromArray(pose.target);
         camera.position.fromArray(pose.position);
         orbit.update();
         orbit.enableDamping = true;
+    }
+
+    function overview() {
+        viewPose(overviewPose());
+    }
+
+    function viewScoutSite(label) {
+        const pose = scoutPose(label, camera.aspect);
+        if (pose) viewPose(pose);
     }
 
     function update(delta, eyeHeading) {
@@ -88,6 +97,8 @@ export function createCameraRig(camera, canvas) {
 
     function shotPose(shot, actor, locate) {
         if (shot.type === "overview") return overviewPose(shot.high);
+        const site = shot.type === "place" && scoutPose(shot.label, camera.aspect, shot);
+        if (site) return site;
         const point = actor ? [actor.x / TILE_SIZE, .62, actor.y / TILE_SIZE] : locate(shot.label);
         const offset = shot.high ? [1.8, 5.5, 2.6] :
             shot.close ? [1.6, 1.5, 2.15] :
@@ -96,7 +107,7 @@ export function createCameraRig(camera, canvas) {
     }
 
     return {
-        overview, shotPose, setMode, update, snapshot, interpolate, orbit,
+        overview, viewScoutSite, shotPose, setMode, update, snapshot, interpolate, orbit,
         get mode() { return mode; },
         get resident() { return resident; }
     };

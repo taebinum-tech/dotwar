@@ -11,7 +11,7 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 #stage { width: 100%; height: 100dvh; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-#hud, #controls, #lookup {
+#hud, #controls, #lookup, #scout-controls {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -31,6 +31,8 @@ h1 { margin: 10px 0 5px; font-size: 28px; line-height: 1.15; }
   justify-items: start;
   gap: 6px;
 }
+#scout-controls { display: flex; gap: 4px; padding: 3px 5px; }
+#scout-controls button { font-weight: 650; color: var(--accent); }
 #controls { padding: 6px; display: flex; align-items: center; gap: 5px; }
 button, select {
   min-height: 42px;
@@ -184,7 +186,7 @@ body.clean :is(#hud, #world-controls, #studio) { display: none !important; }
     justify-content: center;
     gap: 2px;
   }
-  #controls > *, #studio button, #studio select, #studio label, #shot-settings summary {
+  #controls > *, #scout-controls button, #studio button, #studio select, #studio label, #shot-settings summary {
     min-height: 44px;
   }
   #controls > * { flex: 0 1 auto; padding-inline: 7px; }

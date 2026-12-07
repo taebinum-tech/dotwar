@@ -165,6 +165,14 @@ async function start() {
         mode.value = "free";
         rig.overview();
     });
+    for (const shortcut of byId("scout-controls").querySelectorAll("button")) {
+        shortcut.disabled = false;
+        shortcut.addEventListener("click", () => {
+            if (studio?.playing) studio.stopPlayback();
+            mode.value = "free";
+            rig.viewScoutSite(shortcut.textContent.trim());
+        });
+    }
     mode.addEventListener("change", () => {
         const value = mode.value;
         if (studio?.playing) studio.stopPlayback();

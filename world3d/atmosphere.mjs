@@ -22,13 +22,14 @@ const mistVertex = `
     }
 `;
 
-function createMistMaterial() {
+function createMistMaterial(strength = 1) {
     return new ShaderMaterial({
         transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false,
-        uniforms: { seconds: { value: 0 }, mistColor: { value: new Color(0xd6e9e3) } },
+        uniforms: { seconds: { value: 0 }, strength: { value: strength }, mistColor: { value: new Color(0xd6e9e3) } },
         vertexShader: mistVertex,
         fragmentShader: `
             uniform float seconds;
+            uniform float strength;
             uniform vec3 mistColor;
             varying vec2 effectUV;
             varying vec2 ground;
@@ -39,11 +40,22 @@ function createMistMaterial() {
                 vec2 border = min(effectUV, 1.0 - effectUV);
                 float edge = smoothstep(.001, .14, min(border.x, border.y));
                 float opacity = edge * mix(.14, .63, smoothstep(-.46, .46, waves));
-                gl_FragColor = vec4(mistColor, opacity);
+                gl_FragColor = vec4(mistColor, opacity * strength);
                 #include <colorspace_fragment>
             }
         `
     });
+}
+
+export function createGroundMist(group, patches) {
+    const material = createMistMaterial(.62);
+    for (const [x, y, z, width, depth] of patches) {
+        const mist = new Mesh(mistPlane, material);
+        mist.position.set(x, y, z);
+        mist.scale.set(width / CHUNK_SIZE, 1, depth / CHUNK_SIZE);
+        group.add(mist);
+    }
+    return seconds => { material.uniforms.seconds.value = seconds; };
 }
 
 export function createForestBackdrop(scene) {
