@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 18,
+  "nextId": 23,
   "soldiers": [
     {
       "soldierId": "DWS-000001",
@@ -776,6 +776,236 @@
       "resourceLedger": {
         "accruedMs": 0,
         "since": 1796572267882
+      },
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000018",
+      "username": "kang_jungsan",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H01",
+        "beard": "B02",
+        "top": "T04",
+        "bottom": "P03",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-07T14:44:29.899Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-07T14:44:29.901Z",
+      "resourceLedger": {
+        "accruedMs": 0,
+        "since": 1796654669901
+      },
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000019",
+      "username": "t0.h_.saka",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H04",
+        "beard": "B01",
+        "top": "T03",
+        "bottom": "P05",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-07T14:44:29.901Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-07T14:44:29.901Z",
+      "resourceLedger": {
+        "accruedMs": 0,
+        "since": 1796654669901
+      },
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000020",
+      "username": "t0mb_10",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H04",
+        "beard": "B01",
+        "top": "T03",
+        "bottom": "P04",
+        "accessory": "A01"
+      },
+      "equipment": {
+        "weapon": "W01",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-07T14:44:29.907Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-07T14:44:29.907Z",
+      "resourceLedger": {
+        "accruedMs": 0,
+        "since": 1796654669907
+      },
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000021",
+      "username": "park_dh12",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H02",
+        "beard": "B01",
+        "top": "T05",
+        "bottom": "P03",
+        "accessory": "A02"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-07T14:44:29.907Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-07T14:44:29.907Z",
+      "resourceLedger": {
+        "accruedMs": 0,
+        "since": 1796654669907
+      },
+      "lastBattleAt": null,
+      "attributes": {
+        "strength": 5,
+        "agility": 5,
+        "vitality": 5
+      }
+    },
+    {
+      "soldierId": "DWS-000022",
+      "username": "maengoose",
+      "civilization": "primitive",
+      "appearance": {
+        "body": "C01",
+        "face": "F01",
+        "hair": "H02",
+        "beard": "B02",
+        "top": "T05",
+        "bottom": "P04",
+        "accessory": "A00"
+      },
+      "equipment": {
+        "weapon": "W02",
+        "shield": "S01"
+      },
+      "rank": "soldier",
+      "level": 1,
+      "status": "alive",
+      "createdAt": "2026-12-07T14:44:29.908Z",
+      "platform": "instagram",
+      "stats": {
+        "maxHp": 100,
+        "hp": 100,
+        "attack": 10,
+        "defense": 5,
+        "speed": 5,
+        "experience": 0,
+        "kills": 0,
+        "deaths": 0,
+        "wins": 0,
+        "battles": 0
+      },
+      "updatedAt": "2026-12-07T14:44:29.908Z",
+      "resourceLedger": {
+        "accruedMs": 0,
+        "since": 1796654669908
       },
       "lastBattleAt": null,
       "attributes": {
