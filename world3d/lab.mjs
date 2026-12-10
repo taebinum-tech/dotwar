@@ -183,15 +183,17 @@ async function start() {
     }, 60_000);
     byId("era").textContent = plan.era.name;
     const count = new Intl.NumberFormat("ko-KR");
-    const bronze = config.eras.find(era => era.id === "bronze");
-    if (bronze) {
-        const population = Math.max(living.length, config.developedPopulation);
-        const remaining = Math.max(0, bronze.population - population);
+    const population = Math.max(living.length, config.developedPopulation);
+    const nextEra = config.eras.find(era => era.population > population);
+    if (nextEra) {
+        const remaining = nextEra.population - population;
         const progress = byId("bronze-progress");
-        progress.max = bronze.population;
-        progress.value = Math.min(population, bronze.population);
-        byId("bronze-count").textContent = `${count.format(progress.value)} / ${count.format(bronze.population)}명`;
-        byId("bronze-remaining").textContent = remaining ? `${count.format(remaining)}명 남음` : "개방 완료 · 대장장이 전직";
+        progress.max = nextEra.population;
+        progress.value = population;
+        const goalLabel = byId("era-goal-label") ?? document.querySelector('label[for="bronze-progress"]');
+        goalLabel.textContent = `${nextEra.name} 개방`;
+        byId("bronze-count").textContent = `${count.format(population)} / ${count.format(nextEra.population)}명`;
+        byId("bronze-remaining").textContent = `${count.format(remaining)}명 남음`;
         byId("bronze-goal").hidden = false;
     }
     function refreshResources(now) {

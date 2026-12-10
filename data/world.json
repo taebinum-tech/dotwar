@@ -6,9 +6,9 @@
     { "id": "primitive", "name": "원시시대", "population": 0,
       "atlas": "../assets/world/primitive/atlas.json", "layout": "./primitive-layout.json" },
     { "id": "bronze", "name": "청동기시대", "population": 30 },
-    { "id": "iron", "name": "철기시대", "population": 48 },
-    { "id": "medieval", "name": "중세시대", "population": 80 },
-    { "id": "industrial", "name": "산업시대", "population": 128 },
-    { "id": "modern", "name": "현대시대", "population": 192 }
+    { "id": "iron", "name": "철기시대", "population": 100 },
+    { "id": "medieval", "name": "중세시대", "population": 300 },
+    { "id": "industrial", "name": "산업시대", "population": 500 },
+    { "id": "modern", "name": "현대시대", "population": 1000 }
   ]
 }
