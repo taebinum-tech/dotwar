@@ -11,15 +11,13 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 #stage { width: 100%; height: 100dvh; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-#hud, #controls, #lookup, #scout-controls {
+#hud, #controls, #lookup {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 8px 24px #133b3320;
 }
 #hud { position: fixed; top: 24px; left: 24px; padding: 18px 22px; pointer-events: none; }
-#bronze-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; pointer-events: auto; }
-#bronze-actions button { min-height: 36px; padding: 4px 7px; border-color: #c99871; color: #633c28; font-weight: 700; }
 .brand { display: flex; align-items: center; gap: 8px; font: 750 13px ui-monospace, monospace; letter-spacing: .1em; }
 .brand > span:first-child { width: 10px; height: 10px; background: #bf714a; transform: rotate(45deg); margin-right: 3px; }
 .brand-sub { color: #4c6b61; font-size: 10px; }
@@ -33,8 +31,6 @@ h1 { margin: 10px 0 5px; font-size: 28px; line-height: 1.15; }
   justify-items: start;
   gap: 6px;
 }
-#scout-controls { display: flex; gap: 4px; padding: 3px 5px; }
-#scout-controls button { font-weight: 650; color: var(--accent); }
 #controls { padding: 6px; display: flex; align-items: center; gap: 5px; }
 button, select {
   min-height: 42px;
@@ -188,7 +184,7 @@ body.clean :is(#hud, #world-controls, #studio) { display: none !important; }
     justify-content: center;
     gap: 2px;
   }
-  #controls > *, #scout-controls button, #studio button, #studio select, #studio label, #shot-settings summary {
+  #controls > *, #studio button, #studio select, #studio label, #shot-settings summary {
     min-height: 44px;
   }
   #controls > * { flex: 0 1 auto; padding-inline: 7px; }

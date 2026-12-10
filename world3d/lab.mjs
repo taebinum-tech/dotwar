@@ -165,14 +165,6 @@ async function start() {
         mode.value = "free";
         rig.overview();
     });
-    for (const shortcut of byId("scout-controls").querySelectorAll("button")) {
-        shortcut.disabled = false;
-        shortcut.addEventListener("click", () => {
-            if (studio?.playing) studio.stopPlayback();
-            mode.value = "free";
-            rig.viewScoutSite(shortcut.textContent.trim());
-        });
-    }
     mode.addEventListener("change", () => {
         const value = mode.value;
         if (studio?.playing) studio.stopPlayback();
@@ -201,27 +193,6 @@ async function start() {
         byId("bronze-count").textContent = `${count.format(progress.value)} / ${count.format(bronze.population)}명`;
         byId("bronze-remaining").textContent = remaining ? `${count.format(remaining)}명 남음` : "개방 완료 · 대장장이 전직";
         byId("bronze-goal").hidden = false;
-    }
-    const forgeTarget = territory.forgePoint;
-    const replayStatus = byId("bronze-replay-status");
-    if (forgeTarget) {
-        byId("bronze-actions").hidden = false;
-        function focusForge(wide) {
-            if (studio?.playing) studio.stopPlayback();
-            mode.value = "free";
-            rig.setMode("free", null);
-            const [x, , z] = forgeTarget;
-            const offset = wide ? [5, 5, 8] : [2.4, 2.5, 5.2];
-            const pose = { target: forgeTarget, position: [x + offset[0], offset[1], z + offset[2]] };
-            rig.interpolate(pose, pose, 0);
-        }
-        byId("forge-view").addEventListener("click", () => focusForge(false));
-        byId("bronze-replay").addEventListener("click", () => {
-            const animated = territory.replayBronze(performance.now() / 1000);
-            focusForge(animated);
-            replayStatus.hidden = false;
-            replayStatus.textContent = animated ? "원시 마을에서 청동기 마을로 전환 중" : "청동기 대장간 완성";
-        });
     }
     function refreshResources(now) {
         updateText(work, `자원 ${count.format(villageResources(roster, now))} · 시간당 +${count.format(living.length)}`);
@@ -255,7 +226,6 @@ async function start() {
         }
         territory.draw(camera, rig.orbit.target, seconds, studio?.cameraActor ?? tracked,
             rig.mode === "first" ? tracked : null, tracked, now / 1000, away);
-        if (!replayStatus.hidden && !territory.replayingBronze) updateText(replayStatus, "청동기 대장간 완성");
         renderer.render(scene, camera);
     });
 }
