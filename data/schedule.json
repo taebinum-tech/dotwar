@@ -15,7 +15,9 @@
     "DWS-000020": "gather",
     "DWS-000021": "guard",
     "DWS-000022": "scout",
-    "DWS-000030": "scout"
+    "DWS-000030": "scout",
+    "DWS-000003": "expedition_cook",
+    "DWS-000037": "woodcutter"
   },
   "missions": []
 }
