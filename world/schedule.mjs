@@ -5,7 +5,8 @@ export const jobs = Object.freeze({
     smith: "대장장이",
     farmer: "농부",
     woodcutter: "나무꾼",
-    expedition_cook: "원정 조리사"
+    expedition_cook: "원정 조리사",
+    toolmaker: "도구 장인"
 });
 export const activities = Object.freeze({ expedition: "원정 중", scout: "정찰 중", gather: "채집 중", guard: "순찰 중" });
 

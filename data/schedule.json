@@ -17,7 +17,8 @@
     "DWS-000022": "scout",
     "DWS-000030": "scout",
     "DWS-000003": "expedition_cook",
-    "DWS-000037": "woodcutter"
+    "DWS-000037": "woodcutter",
+    "DWS-000013": "toolmaker"
   },
   "missions": []
 }
